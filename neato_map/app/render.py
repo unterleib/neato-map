@@ -20,6 +20,50 @@ ROBOT = (230, 70, 60)
 DOCK = (40, 170, 90)
 
 
+MIN_BLOB = 6      # wall pieces smaller than this many cells are dropped
+FLOOR_REACH = 2   # a wall cell must have known floor within this many cells
+
+
+def _dilate(a: np.ndarray, r: int) -> np.ndarray:
+    p = np.pad(a, r)
+    out = np.zeros_like(a)
+    h, w = a.shape
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out |= p[r + dy:r + dy + h, r + dx:r + dx + w]
+    return out
+
+
+def _clean_walls(wall: np.ndarray, floor: np.ndarray) -> np.ndarray:
+    """Keep only wall cells that border mapped floor and belong to a real piece.
+
+    Ghost points sit outside the walls, where no beam ever saw floor, and show
+    up as isolated dots or tiny blobs.
+    """
+    wall = wall & _dilate(floor, FLOOR_REACH)
+    h, w = wall.shape
+    seen = np.zeros_like(wall)
+    keep = np.zeros_like(wall)
+    for y, x in zip(*np.nonzero(wall)):
+        if seen[y, x]:
+            continue
+        stack, blob = [(y, x)], []
+        seen[y, x] = True
+        while stack:
+            cy, cx = stack.pop()
+            blob.append((cy, cx))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = cy + dy, cx + dx
+                    if 0 <= ny < h and 0 <= nx < w and wall[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        stack.append((ny, nx))
+        if len(blob) >= MIN_BLOB:
+            for cy, cx in blob:
+                keep[cy, cx] = True
+    return keep
+
+
 def render_png(r, path: str):
     g = r.grid
     known = np.abs(g) > 0.5
@@ -35,12 +79,8 @@ def render_png(r, path: str):
     img = np.empty(sub.shape + (3,), np.uint8)
     img[:] = BG
     img[sub < -0.5] = FLOOR
-    wall = (sub > 0.6) & (r.hits[y0:y1, x0:x1] >= MIN_HITS)
-    # drop isolated dots: a wall cell needs another wall cell next to it
-    p = np.pad(wall, 1)
-    nb = sum(p[1 + dy:p.shape[0] - 1 + dy, 1 + dx:p.shape[1] - 1 + dx].astype(np.uint8)
-             for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dy, dx) != (0, 0))
-    wall &= nb >= 1
+    wall = _clean_walls((sub > 0.6) & (r.hits[y0:y1, x0:x1] >= MIN_HITS),
+                        sub < -0.5)
     img[wall] = WALL
     # image rows grow downward, map y grows to the left of the dock -> flip
     img = img[::-1]

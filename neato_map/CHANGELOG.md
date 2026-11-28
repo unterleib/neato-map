@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+- Cleaner walls in the picture (the stored map is untouched): wall cells are
+  only drawn if known floor lies within 2 cells of them and they belong to a
+  connected piece of at least 6 cells. Scattered dots outside the walls and
+  tiny blobs are gone. Tunables: `MIN_BLOB`, `FLOOR_REACH` in `render.py`.
+
 ## 0.1.2
 - Less ghost wall: isolated beams that disagree with both neighbouring beams
   by more than 250 mm are dropped before mapping (echoes, stray reflections).

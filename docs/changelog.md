@@ -34,3 +34,7 @@
   despiking (250 mm), max range 4.5 m, wall drawn only after 3 hits plus a
   wall neighbour. Simulator unchanged (mean error 7 mm at 300 mm steps).
 - README: added a work-in-progress / no-expectations notice at the top.
+- Add-on 0.1.3: render-only wall cleanup (needs floor within 2 cells, blobs
+  under 6 cells dropped) after feedback that stray black dots outside the walls
+  were disturbing. Path (blue line) kept. Straight-line fitting of walls not
+  done yet (idea: Hough/segment fit at render time).

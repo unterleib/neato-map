@@ -1,0 +1,11 @@
+# Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-28 | Use the robot's own LiDAR, no extra sensors for the map | `GetLDSScan` works while cleaning |
+| 2026-11-28 | HA add-on, not a custom integration | Runs isolated in its own container; a bug can't break HA; updates via the add-on store |
+| 2026-11-28 | Own scan matcher in numpy instead of BreezySLAM | BreezySLAM isn't on PyPI and needs compiling; numpy + Pillow come from Alpine packages; simple to maintain |
+| 2026-11-28 | Map origin = dock | Every run starts at the dock, so runs line up without global relocalisation |
+| 2026-11-28 | UDP broadcast by default | No IP needed in the device YAML; add-on uses host network |
+| 2026-11-28 | Ship a patched copy of fang `gen2.yaml` | fang logs each reply line with a 10 ms pause; a scan froze the ESP ~4 s. Drop the copy once fixed upstream |
+| 2026-11-28 | No software no-go zones | gen2 firmware can't replan around zones; only stop/home is possible over serial. Magnetic boundary strips are the reliable option |

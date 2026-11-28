@@ -1,0 +1,40 @@
+# Troubleshooting and lessons learned
+
+## `Source for extension of ID 'uart_bus' was not found`
+fang defines `uart:` as a single dict, so `id: !extend uart_bus` fails. Use a
+dict-form `uart:` **without an id**; ESPHome merges it into fang's UART and the
+`debug.sequence` lists are concatenated (our parser runs after fang's).
+
+## ESP silently goes back to old firmware after flashing
+fang enables OTA rollback: if the new firmware crashes in its first minute,
+the ESP boots the previous one. Check the firmware build date on the device
+page. Cause seen: a scan blocked the loop for ~4 s and tripped the 5 s task
+watchdog. Mitigations: LiDAR switch is OFF after every boot,
+`watchdog_timeout: 15s`, and the patched `fang_gen2.yaml`.
+
+## Log: `uart took a long time for an operation (4046 ms)`
+Cause: fang's parser calls `UARTDebug::log_string()` for every reply line, and
+each call ends with `delay(10)`. ~360 lines → ~4 s. Fixed in
+`esphome/fang_gen2.yaml` by skipping that loop for `GetLDSScan`.
+
+## Lost or garbled scan lines (scan cut off around 190°)
+fang's `rx_buffer_size` is 2048; a scan is ~5 KB. The package raises it to
+8192. Heavy DEBUG logging also slows the loop: keep the logger at INFO.
+
+## `Robot Error` briefly shows a fragment like `Ge`
+A scheduled `GetErr` collided with a scan reply. Harmless; filter it in
+automations.
+
+## `GetMotors` returns all zeros
+Seen while the robot was paused (not driving). Retest while it moves. If it
+stays zero outside test mode, mapping works without odometry (scan matching).
+
+## Map: few scans matched / map smeared
+- Scans too far apart: check the device log for scan timing; lower
+  `lidar_interval` or `search_mm` limits.
+- Map rotated vs. reality: `lidar_angle_offset_deg` in the add-on options.
+- Start over: set `reset_maps: true`, restart the add-on, set it back.
+
+## Entity names show underscores in HA
+Keep the YAML names stable (changing them creates duplicate entities) and set
+display names in the HA entity registry instead.

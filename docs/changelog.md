@@ -33,3 +33,4 @@
   (live map showed stray dots and a faint double line beyond walls). Beam
   despiking (250 mm), max range 4.5 m, wall drawn only after 3 hits plus a
   wall neighbour. Simulator unchanged (mean error 7 mm at 300 mm steps).
+- README: added a work-in-progress / no-expectations notice at the top.

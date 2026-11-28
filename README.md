@@ -1,5 +1,10 @@
 # neato-map
 
+> **Work in progress.** This is a small side project that has only just
+> started. Don't expect much: things are rough, may break or change without
+> notice, and there is no support or roadmap promise. Use it at your own risk,
+> and feel free to look around or borrow ideas.
+
 Home Assistant add-on plus ESPHome package that turns the built-in LiDAR of a
 Neato Botvac Connected (gen2) running the fang / neato-brainslug ESPHome
 firmware into a floor map.

@@ -14,5 +14,8 @@
   only 4 of 14 scans matched (scores 0.25-0.31). Cause found: the first 4 scans
   were all placed at the dock unmatched. Add-on 0.1.1 fixes it and records raw
   scans for offline tuning.
+- With 0.1.1 the first live map built cleanly (20 of 27 scans matched,
+  scores 0.74-0.91, scans every ~2 s). Shown with a Local File camera +
+  picture-entity card.
 - Open: test `GetMotors` while driving; test hidden `GetRobotPos Raw|Smooth`
   (documented for gen3) on gen2.

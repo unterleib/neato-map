@@ -42,3 +42,6 @@
   stepped walls: small heading/position drift between scans smears a wall over
   2-4 cells. A proper fix would be better scan matching (odometry) or
   line fitting; thinning is the cheap first step. Not yet verified on real data.
+- Add-on 0.1.5: wall straightening at render time (Hough + least-squares
+  segments). Tested in the simulator only; walls are drawn straight but not
+  forced to right angles, since the map is rotated by the dock heading.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+- Straight walls in the picture: long stretches of wall cells (12 cells = 60 cm
+  or more) are found with a Hough transform, refitted by least squares and
+  drawn as straight lines; short bits stay as cells. Stored map untouched.
+  Tunables in `render.py`: `LINE_MIN`, `LINE_TOL`, `LINE_GAP`, `MAX_LINES`.
+
 ## 0.1.4
 - Thinner walls in the picture: a wall cell is drawn only if it reaches half of
   the strongest cell within 2 cells (drift smears walls over several cells; the

@@ -54,6 +54,70 @@ def _thin(g: np.ndarray) -> np.ndarray:
     return (g > 0.6) & (g >= THIN_REL * mx)
 
 
+LINE_TOL = 1.5      # cells: how far a wall cell may sit from its fitted line
+LINE_MIN = 12       # cells: shortest stretch turned into a straight line
+LINE_GAP = 3        # cells: gap allowed inside one stretch
+MAX_LINES = 60
+
+
+def _fit_lines(wall: np.ndarray):
+    """Find straight wall stretches (Hough, 1 degree steps).
+
+    Returns (segments, rest): segments are ((x0, y0), (x1, y1)) in cell
+    coordinates of the cropped wall mask, rest is the mask without the cells
+    that were replaced by a segment.
+    """
+    ys, xs = np.nonzero(wall)
+    pts = np.stack([xs, ys], 1).astype(np.float64)
+    alive = np.ones(len(pts), bool)
+    th = np.deg2rad(np.arange(0, 180, 1.0))
+    cs, sn = np.cos(th), np.sin(th)
+    segs = []
+    for _ in range(MAX_LINES):
+        idx = np.nonzero(alive)[0]
+        if len(idx) < LINE_MIN:
+            break
+        rho = pts[idx, 0:1] * cs[None, :] + pts[idx, 1:2] * sn[None, :]
+        rb = np.round(rho).astype(np.int32)
+        rmin = int(rb.min())
+        rb -= rmin
+        acc = np.zeros((rb.max() + 1, len(th)), np.int32)
+        np.add.at(acc, (rb, np.broadcast_to(np.arange(len(th)), rb.shape)), 1)
+        # merge neighbouring rho bins so a 1-2 cell thick wall counts once
+        acc3 = acc + np.roll(acc, 1, 0) + np.roll(acc, -1, 0)
+        r0, t0 = np.unravel_index(int(np.argmax(acc3)), acc3.shape)
+        if acc3[r0, t0] < LINE_MIN:
+            break
+        rho0 = float(r0 + rmin)
+        d = pts[idx, 0] * cs[t0] + pts[idx, 1] * sn[t0] - rho0
+        near = np.abs(d) <= LINE_TOL
+        cand = idx[near]
+        if len(cand) < LINE_MIN:
+            alive[idx[np.argmax(near)] if near.any() else idx[0]] = False
+            continue
+        along = pts[cand, 0] * -sn[t0] + pts[cand, 1] * cs[t0]
+        order = np.argsort(along)
+        cand, along = cand[order], along[order]
+        cuts = np.nonzero(np.diff(along) > LINE_GAP)[0] + 1
+        used = False
+        for run, a in zip(np.split(cand, cuts), np.split(along, cuts)):
+            if a[-1] - a[0] >= LINE_MIN:
+                q = pts[run]
+                c = q.mean(0)
+                u = np.linalg.svd(q - c, full_matrices=False)[2][0]   # least-squares direction
+                t = (q - c) @ u
+                p0 = c + u * (t.min() - 1.0)
+                p1 = c + u * (t.max() + 1.0)
+                segs.append((tuple(p0), tuple(p1)))
+                alive[run] = False
+                used = True
+        if not used:
+            alive[cand] = False
+    rest = np.zeros_like(wall)
+    rest[pts[alive, 1].astype(int), pts[alive, 0].astype(int)] = True
+    return segs, rest
+
+
 def _clean_walls(wall: np.ndarray, floor: np.ndarray) -> np.ndarray:
     """Keep only wall cells that border mapped floor and belong to a real piece.
 
@@ -101,6 +165,9 @@ def render_png(r, path: str):
     img[sub < -0.5] = FLOOR
     wall = _clean_walls(_thin(sub) & (r.hits[y0:y1, x0:x1] >= MIN_HITS),
                         sub < -0.5)
+    segs = []
+    if wall.sum() >= LINE_MIN:
+        segs, wall = _fit_lines(wall)
     img[wall] = WALL
     # image rows grow downward, map y grows to the left of the dock -> flip
     img = img[::-1]
@@ -112,6 +179,12 @@ def render_png(r, path: str):
         cx = (x_mm / r.res + c - x0 + 0.5) * SCALE
         cy = (h - (y_mm / r.res + c - y0 + 0.5)) * SCALE
         return cx, cy
+
+    for (ax, ay), (bx, by) in segs:
+        # crop cell coords: x right, row index down from the top of the unflipped crop
+        (u0, v0), (u1, v1) = [((x + 0.5) * SCALE, (h - 1 - y + 0.5) * SCALE)
+                              for x, y in ((ax, ay), (bx, by))]
+        d.line([u0, v0, u1, v1], fill=WALL, width=SCALE + 2)
 
     if len(r.path) > 1:
         d.line([px(x, y) for x, y in r.path[-2000:]], fill=PATH, width=2)

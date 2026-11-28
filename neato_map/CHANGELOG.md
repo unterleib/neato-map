@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+- Thinner walls in the picture: a wall cell is drawn only if it reaches half of
+  the strongest cell within 2 cells (drift smears walls over several cells; the
+  middle is hit most). Tunable: `THIN_REL` in `render.py`. Stored map untouched.
+
 ## 0.1.3
 - Cleaner walls in the picture (the stored map is untouched): wall cells are
   only drawn if known floor lies within 2 cells of them and they belong to a

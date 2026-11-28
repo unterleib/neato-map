@@ -34,6 +34,26 @@ def _dilate(a: np.ndarray, r: int) -> np.ndarray:
     return out
 
 
+THIN_REL = 0.5    # a wall cell needs this share of the strongest cell next to it
+
+
+def _thin(g: np.ndarray) -> np.ndarray:
+    """Wall cells that are strong compared with their neighbourhood.
+
+    Small drift between scans smears a wall over several cells; the middle of
+    the smear has been hit most often, so keeping only cells that reach half of
+    the local maximum thins thick, stepped walls toward one line.
+    """
+    r = 2
+    p = np.pad(g, r, constant_values=0.0)
+    h, w = g.shape
+    mx = np.zeros_like(g)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            np.maximum(mx, p[r + dy:r + dy + h, r + dx:r + dx + w], out=mx)
+    return (g > 0.6) & (g >= THIN_REL * mx)
+
+
 def _clean_walls(wall: np.ndarray, floor: np.ndarray) -> np.ndarray:
     """Keep only wall cells that border mapped floor and belong to a real piece.
 
@@ -79,7 +99,7 @@ def render_png(r, path: str):
     img = np.empty(sub.shape + (3,), np.uint8)
     img[:] = BG
     img[sub < -0.5] = FLOOR
-    wall = _clean_walls((sub > 0.6) & (r.hits[y0:y1, x0:x1] >= MIN_HITS),
+    wall = _clean_walls(_thin(sub) & (r.hits[y0:y1, x0:x1] >= MIN_HITS),
                         sub < -0.5)
     img[wall] = WALL
     # image rows grow downward, map y grows to the left of the dock -> flip

@@ -78,3 +78,8 @@ add-on 0.1.2 (despike, 4.5 m max range, 3-hit rule, no isolated dots). If walls
 still double up, the usual cause is a wrong `lidar_angle_offset_deg` or drift;
 then clear the map and re-run from the dock. Tunables are the constants
 `MAX_RANGE_MM`, `MIN_HITS`, `SPIKE_MM` in `neato_map/app/mapper.py`.
+
+## Walls are thick and stepped instead of one straight line
+Drift between scans smears a wall over several cells. 0.1.4 thins them when
+drawing (`THIN_REL` in `render.py`, lower = thicker). Real fix needs better
+pose estimates (wheel odometry or `GetRobotPos`) or line fitting of walls.

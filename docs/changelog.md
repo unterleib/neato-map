@@ -38,3 +38,7 @@
   under 6 cells dropped) after feedback that stray black dots outside the walls
   were disturbing. Path (blue line) kept. Straight-line fitting of walls not
   done yet (idea: Hough/segment fit at render time).
+- Add-on 0.1.4: render-time wall thinning (`THIN_REL` 0.5). Cause of thick,
+  stepped walls: small heading/position drift between scans smears a wall over
+  2-4 cells. A proper fix would be better scan matching (odometry) or
+  line fitting; thinning is the cheap first step. Not yet verified on real data.

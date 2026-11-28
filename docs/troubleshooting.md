@@ -43,3 +43,9 @@ display names in the HA entity registry instead.
 The Supervisor refuses to add a repository when less than ~1 GB is free.
 Free space first (old add-on update backups under Settings → System → Backups
 are the usual culprit), then add the repository again.
+
+## Add-on store: `remote: Write access to repository not granted ... 403`
+Shown when the token in the repository URL cannot read the (private) repo,
+despite the wording. Use a fine-grained token with Resource owner = the repo
+owner, Repository access = only this repo, Contents = Read-only. Delete the
+failed repository entry in the add-on store before adding the URL again.

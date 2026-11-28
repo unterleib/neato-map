@@ -8,7 +8,7 @@ src = open(os.path.join(here, "sim.py")).read().split("step = float")[0]
 exec(src)
 from protocol import build_packet
 tmp = tempfile.mkdtemp()
-env = dict(os.environ, NEATO_MAP_DATA=tmp, NEATO_MAP_OUT=os.path.join(tmp, "www"))
+env = dict(os.environ, NEATO_MAP_DATA=tmp, NEATO_MAP_OUT=os.path.join(tmp, "www"), NEATO_MAP_REC=os.path.join(tmp, "rec"))
 with open(os.path.join(tmp, "options.json"), "w") as f:
     f.write('{"udp_port": 17781, "save_interval_s": 1}')
 p = subprocess.Popen([sys.executable, os.path.join(here, "..", "neato_map", "app", "main.py")], env=env)

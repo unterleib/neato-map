@@ -23,6 +23,7 @@ fang / neato-brainslug ESPHome firmware.
 | `new_run_gap_s` | 300 | Silence after which the next scan counts as a new run from the dock |
 | `save_interval_s` | 5 | How often the PNG is written |
 | `reset_maps` | false | Start with empty maps (turn it off again afterwards) |
+| `record_scans` | true | Save raw scans to `/share/neato-map/` for replay (`tests/replay.py`) |
 
 ## Showing the map
 Add a **Local File** camera (Settings → Devices & services → Add integration →

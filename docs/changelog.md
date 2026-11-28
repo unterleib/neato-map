@@ -10,5 +10,9 @@
 - Add-on v0.1.0: UDP receiver, scan-matching occupancy map, PNG output.
   Simulator test: < 1 cm mean pose error at 300–450 mm per scan.
 - Repo switched to public; setup no longer needs a GitHub token.
+- First live run: scans reached the add-on every ~1.7 s (freeze fix works), but
+  only 4 of 14 scans matched (scores 0.25-0.31). Cause found: the first 4 scans
+  were all placed at the dock unmatched. Add-on 0.1.1 fixes it and records raw
+  scans for offline tuning.
 - Open: test `GetMotors` while driving; test hidden `GetRobotPos Raw|Smooth`
   (documented for gen3) on gen2.

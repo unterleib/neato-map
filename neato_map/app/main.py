@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import socket
+import struct
 import time
 
 from mapper import RobotMap
@@ -17,6 +18,7 @@ DATA_DIR = os.environ.get("NEATO_MAP_DATA", "/data")
 OPTIONS_FILE = os.path.join(DATA_DIR, "options.json")
 STATE_DIR = os.path.join(DATA_DIR, "maps")
 OUT_DIR = os.environ.get("NEATO_MAP_OUT", "/homeassistant/www/neato-map")
+REC_DIR = os.environ.get("NEATO_MAP_REC", "/share/neato-map")
 
 log = logging.getLogger("neato_map")
 
@@ -26,6 +28,7 @@ def load_options() -> dict:
         "udp_port": 7781, "resolution_mm": 50, "map_size_m": 40,
         "lidar_angle_offset_deg": 0, "search_mm": 400, "search_deg": 20,
         "new_run_gap_s": 300, "save_interval_s": 5, "reset_maps": False,
+        "record_scans": True,
         "log_level": "info",
     }
     try:
@@ -38,6 +41,17 @@ def load_options() -> dict:
 
 def safe_name(name: str) -> str:
     return re.sub(r"[^a-z0-9_-]", "", name.lower())[:32] or "robot"
+
+
+def record(name: str, now: float, data: bytes):
+    """Append the raw packet (with a timestamp) for offline replay and tuning."""
+    try:
+        os.makedirs(REC_DIR, exist_ok=True)
+        day = time.strftime("%Y%m%d", time.localtime(now))
+        with open(os.path.join(REC_DIR, f"{name}-{day}.rec"), "ab") as f:
+            f.write(struct.pack("<dH", now, len(data)) + data)
+    except OSError as e:
+        log.warning("could not record scan: %s", e)
 
 
 def main():
@@ -86,6 +100,8 @@ def main():
                     log.info("%s: new run, pose reset to the dock", name)
                     r.start_run()
                 r.last_packet = now
+                if opt["record_scans"]:
+                    record(name, now, data)
                 res = r.update(pkt.dist_mm, opt["lidar_angle_offset_deg"],
                                opt["search_mm"], opt["search_deg"],
                                odom=pkt.odom, pose_hint=pkt.pose)

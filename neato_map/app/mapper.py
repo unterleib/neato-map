@@ -116,7 +116,8 @@ class RobotMap:
         if odom is not None:
             self.last_odom = odom
 
-        first = self.known_cells() < 200
+        # nothing on the map yet: this scan defines it
+        first = not bool((self.grid > 0.6).any())
         if first:
             best, score = pred, 1.0
         else:

@@ -49,3 +49,7 @@ Shown when the token in the repository URL cannot read the (private) repo,
 despite the wording. Use a fine-grained token with Resource owner = the repo
 owner, Repository access = only this repo, Contents = Read-only. Delete the
 failed repository entry in the add-on store before adding the URL again.
+
+## Tuning with real data
+With `record_scans` on, copy `/share/neato-map/*.rec` (Samba share `share`)
+and run `python3 tests/replay.py FILE [angle_offset]` to rebuild the map offline.

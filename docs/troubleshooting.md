@@ -53,3 +53,10 @@ failed repository entry in the add-on store before adding the URL again.
 ## Tuning with real data
 With `record_scans` on, copy `/share/neato-map/*.rec` (Samba share `share`)
 and run `python3 tests/replay.py FILE [angle_offset]` to rebuild the map offline.
+
+## Dock marker (green square) not at the real dock
+The map origin is wherever the robot was when the map started. If the map was
+reset mid-run, the origin is wrong. Fix: dock the robot, set `reset_maps: true`,
+restart the add-on, set `reset_maps: false`, then start the next run from the
+dock. Do not restart the add-on again before that run, or the old saved map
+loads back.

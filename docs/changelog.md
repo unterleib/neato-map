@@ -19,3 +19,9 @@
   picture-entity card.
 - Open: test `GetMotors` while driving; test hidden `GetRobotPos Raw|Smooth`
   (documented for gen3) on gen2.
+- Map origin was off: the map had been reset ~2 min into a run, so the
+  origin was the robot's position at that moment, not the dock. Fix: clear
+  the map while the robot is docked (`reset_maps: true`, restart the add-on,
+  set it back to `false`). The next run from the dock then sets the origin.
+  Note: `reset_maps: false` only takes effect at the next add-on restart; the
+  first scan of the next run overwrites the saved map file.

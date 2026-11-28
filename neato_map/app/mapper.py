@@ -16,7 +16,9 @@ L_OCC = 0.85     # log-odds added to a hit cell
 L_FREE = -0.35   # log-odds added to a cell a beam passed through
 L_MIN, L_MAX = -4.0, 6.0
 MIN_RANGE_MM = 150
-MAX_RANGE_MM = 5000
+MAX_RANGE_MM = 4500   # long returns are noisy and the main source of ghost walls
+MIN_HITS = 3          # a cell needs this many scans hitting it to be drawn as a wall
+SPIKE_MM = 250        # a point this far from both angular neighbours is an outlier
 WHEELBASE_MM = 241.0
 ACCEPT_SCORE = 0.5   # mean likelihood needed to trust a match
 GOOD_SCORE = 0.6     # below this, also search all headings
@@ -43,6 +45,7 @@ class RobotMap:
         self.res = float(res_mm)
         self.n = int(size_m * 1000 / res_mm)
         self.grid = np.zeros((self.n, self.n), np.float32)
+        self.hits = np.zeros((self.n, self.n), np.uint8)   # scans that hit each cell
         self.pose = np.zeros(3)            # x, y, theta
         self.vel = (0.0, 0.0)              # last accepted move, mm
         self.path: list[tuple[float, float]] = []
@@ -87,6 +90,7 @@ class RobotMap:
         """dist_mm: 360 distances indexed by LDS angle in degrees, 0 = invalid."""
         self.scans += 1
         ang = np.deg2rad(np.arange(360) + angle_offset_deg)
+        dist_mm = self._despike(dist_mm)
         ok = (dist_mm >= MIN_RANGE_MM) & (dist_mm <= MAX_RANGE_MM)
         d = dist_mm[ok].astype(np.float64)
         a = ang[ok]
@@ -147,6 +151,22 @@ class RobotMap:
         return {"ok": accepted, "score": round(score, 3), "points": int(d.size),
                 "pose": [round(self.pose[0]), round(self.pose[1]),
                          round(math.degrees(self.pose[2]), 1)]}
+
+    @staticmethod
+    def _despike(dist_mm: np.ndarray) -> np.ndarray:
+        """Zero out isolated points: far from both neighbours in angle.
+
+        Echoes and stray reflections show up as single beams that disagree with
+        the beams on both sides; real walls and obstacles span several beams.
+        """
+        d = dist_mm.astype(np.int32)
+        prev, nxt = np.roll(d, 1), np.roll(d, -1)
+        valid = d > 0
+        far_prev = (prev == 0) | (np.abs(d - prev) > SPIKE_MM)
+        far_next = (nxt == 0) | (np.abs(d - nxt) > SPIKE_MM)
+        out = dist_mm.copy()
+        out[valid & far_prev & far_next] = 0
+        return out
 
     def _match(self, px, py, pred, search_mm, search_deg, coarse_deg=2.0):
         field = self._likelihood()
@@ -209,12 +229,14 @@ class RobotMap:
         keep = (hx >= 0) & (hx < n) & (hy >= 0) & (hy < n)
         hits = np.unique(hy[keep] * n + hx[keep])
         g[hits] += L_OCC - L_FREE * np.isin(hits, free)
+        h = self.hits.reshape(-1)
+        h[hits] = np.minimum(h[hits], 254) + 1
         np.clip(self.grid, L_MIN, L_MAX, out=self.grid)
         self._field_age += 1
 
     # ---- persistence --------------------------------------------------
     def save(self, path: str):
-        np.savez_compressed(path, grid=self.grid, res=self.res)
+        np.savez_compressed(path, grid=self.grid, hits=self.hits, res=self.res)
 
     def load(self, path: str) -> bool:
         try:
@@ -222,6 +244,8 @@ class RobotMap:
             if float(z["res"]) != self.res or z["grid"].shape != self.grid.shape:
                 return False
             self.grid = z["grid"].astype(np.float32)
+            self.hits = (z["hits"].astype(np.uint8) if "hits" in z.files
+                         else (self.grid > 0.6).astype(np.uint8) * MIN_HITS)
             self._field = None
             return True
         except (OSError, KeyError, ValueError):

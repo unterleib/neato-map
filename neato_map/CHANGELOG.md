@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+- Less ghost wall: isolated beams that disagree with both neighbouring beams
+  by more than 250 mm are dropped before mapping (echoes, stray reflections).
+- Maximum range lowered from 5 m to 4.5 m (long returns are the noisiest).
+- A cell is drawn as wall only after at least 3 scans hit it and it has a wall
+  neighbour, so single stray dots no longer show. Old saved maps load fine.
+
 ## 0.1.1
 - Fix: the first few scans of a new map were all placed at the dock without
   matching (a single pass did not count as "known" cells), which smeared the

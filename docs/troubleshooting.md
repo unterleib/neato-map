@@ -71,3 +71,10 @@ sent its first scans, not before. The camera takes its name from the file name
 Seen on one robot, not on another with the same firmware: with the "scan
 always" switch on, a docked robot sent no scans, while scans arrived normally
 once it was cleaning. Cause not found yet. Workaround: first map from a real run.
+
+## Ghost walls / stray dots outside the real walls
+Cause: single noisy beams and far returns, integrated as occupied. Fixed in
+add-on 0.1.2 (despike, 4.5 m max range, 3-hit rule, no isolated dots). If walls
+still double up, the usual cause is a wrong `lidar_angle_offset_deg` or drift;
+then clear the map and re-run from the dock. Tunables are the constants
+`MAX_RANGE_MM`, `MIN_HITS`, `SPIKE_MM` in `neato_map/app/mapper.py`.

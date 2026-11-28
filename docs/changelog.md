@@ -29,3 +29,7 @@
   file was created by its first scan while cleaning; docked, it did not answer
   scans (cause not yet found), so the Local File camera could only be created
   after that first run started. Map card added next to its tiles.
+- Add-on 0.1.2: map filters against echo/ghost points outside real walls
+  (live map showed stray dots and a faint double line beyond walls). Beam
+  despiking (250 mm), max range 4.5 m, wall drawn only after 3 hits plus a
+  wall neighbour. Simulator unchanged (mean error 7 mm at 300 mm steps).

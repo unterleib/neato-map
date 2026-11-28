@@ -8,6 +8,8 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw
 
+from mapper import MIN_HITS
+
 SCALE = 4            # output pixels per grid cell
 MARGIN = 10          # cells around the known area
 BG = (236, 236, 236)
@@ -33,7 +35,13 @@ def render_png(r, path: str):
     img = np.empty(sub.shape + (3,), np.uint8)
     img[:] = BG
     img[sub < -0.5] = FLOOR
-    img[sub > 0.6] = WALL
+    wall = (sub > 0.6) & (r.hits[y0:y1, x0:x1] >= MIN_HITS)
+    # drop isolated dots: a wall cell needs another wall cell next to it
+    p = np.pad(wall, 1)
+    nb = sum(p[1 + dy:p.shape[0] - 1 + dy, 1 + dx:p.shape[1] - 1 + dx].astype(np.uint8)
+             for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dy, dx) != (0, 0))
+    wall &= nb >= 1
+    img[wall] = WALL
     # image rows grow downward, map y grows to the left of the dock -> flip
     img = img[::-1]
     h = img.shape[0]

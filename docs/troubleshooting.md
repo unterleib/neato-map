@@ -38,3 +38,8 @@ stays zero outside test mode, mapping works without odometry (scan matching).
 ## Entity names show underscores in HA
 Keep the YAML names stable (changing them creates duplicate entities) and set
 display names in the HA entity registry instead.
+
+## Add-on store: `'GitRepo.clone' blocked ... not enough free space (1.0GB)`
+The Supervisor refuses to add a repository when less than ~1 GB is free.
+Free space first (old add-on update backups under Settings → System → Backups
+are the usual culprit), then add the repository again.

@@ -60,3 +60,14 @@ reset mid-run, the origin is wrong. Fix: dock the robot, set `reset_maps: true`,
 restart the add-on, set `reset_maps: false`, then start the next run from the
 dock. Do not restart the add-on again before that run, or the old saved map
 loads back.
+
+## Local File camera: "The provided path to the file cannot be read"
+The add-on only writes `<robot>_map.png` after the first scan. Create the Local
+File camera (path `/config/www/neato-map/<robot>_map.png`) after the robot has
+sent its first scans, not before. The camera takes its name from the file name
+(`camera.<robot>_map`); the config flow has no name field.
+
+## A docked robot sends no scans
+Seen on one robot, not on another with the same firmware: with the "scan
+always" switch on, a docked robot sent no scans, while scans arrived normally
+once it was cleaning. Cause not found yet. Workaround: first map from a real run.

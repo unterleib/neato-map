@@ -25,3 +25,7 @@
   set it back to `false`). The next run from the dock then sets the origin.
   Note: `reset_maps: false` only takes effect at the next add-on restart; the
   first scan of the next run overwrites the saved map file.
+- Second robot added with the same device YAML (only `name` differs). Its map
+  file was created by its first scan while cleaning; docked, it did not answer
+  scans (cause not yet found), so the Local File camera could only be created
+  after that first run started. Map card added next to its tiles.

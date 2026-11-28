@@ -1,7 +1,7 @@
 # Setup from scratch
 
 Everything needed to rebuild the system. Placeholders: `vacuum1` = your
-ESPHome device name, `<TOKEN>` = GitHub token (only while the repo is private).
+ESPHome device name, `<USER>` = GitHub owner of this repo.
 
 ## 1. Hardware
 - Neato Botvac Connected (gen2) with an ESP32-C3 on the robot's debug serial
@@ -10,10 +10,8 @@ ESPHome device name, `<TOKEN>` = GitHub token (only while the repo is private).
 - No extra hardware is needed for the map: it uses the robot's own LiDAR (LDS).
 
 ## 2. Home Assistant add-on
-1. Settings → Add-ons → Add-on Store → ⋮ → Repositories, add the repo URL.
-   While the repo is private, use a fine-grained GitHub token with
-   *Contents: read-only* on this repo only:
-   `https://<USER>:<TOKEN>@github.com/<USER>/neato-map`
+1. Settings → Add-ons → Add-on Store → ⋮ → Repositories, add the repo URL
+   `https://github.com/<USER>/neato-map` (the repo is public, no token needed).
 2. Install **Neato Map**, keep the default options, Start.
 3. The add-on listens on UDP 7781 (host network) and writes
    `/config/www/neato-map/<device>_map.png`.
@@ -45,8 +43,6 @@ packages:
   neato_map:
     url: https://github.com/<USER>/neato-map
     ref: main
-    username: <USER>                  # only while the repo is private
-    password: !secret github_token    # only while the repo is private
     files:
       - esphome/fang_gen2.yaml
       - esphome/neato_map.yaml

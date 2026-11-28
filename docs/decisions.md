@@ -9,3 +9,4 @@
 | 2026-11-28 | UDP broadcast by default | No IP needed in the device YAML; add-on uses host network |
 | 2026-11-28 | Ship a patched copy of fang `gen2.yaml` | fang logs each reply line with a 10 ms pause; a scan froze the ESP ~4 s. Drop the copy once fixed upstream |
 | 2026-11-28 | No software no-go zones | gen2 firmware can't replan around zones; only stop/home is possible over serial. Magnetic boundary strips are the reliable option |
+| 2026-11-28 | Repo made public | Private add-on repos need a token in the add-on store URL and in ESPHome; fine-grained tokens kept failing (403). The repo holds no private data |

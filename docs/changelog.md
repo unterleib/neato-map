@@ -9,5 +9,6 @@
   fang); patched copy `esphome/fang_gen2.yaml`.
 - Add-on v0.1.0: UDP receiver, scan-matching occupancy map, PNG output.
   Simulator test: < 1 cm mean pose error at 300–450 mm per scan.
+- Repo switched to public; setup no longer needs a GitHub token.
 - Open: test `GetMotors` while driving; test hidden `GetRobotPos Raw|Smooth`
   (documented for gen3) on gen2.

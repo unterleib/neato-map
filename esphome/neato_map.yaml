@@ -1,0 +1,145 @@
+# neato-map ESPHome package: LiDAR sector sensors + raw scans to the Neato Map add-on.
+#
+# Needs these substitutions in the device YAML (not in this repo):
+#   name:      the ESPHome device name (also used as the robot name on the map)
+#   map_host:  IP of the Home Assistant host, or 255.255.255.255 to broadcast
+# Optional:
+#   map_port:  UDP port of the add-on (default 7781)
+#   lidar_interval: time between scans (default 1500ms)
+#
+# Works together with fang_gen2.yaml from this repo, which stops fang from
+# logging every scan line (that logging froze the ESP for ~4 s per scan).
+
+substitutions:
+  map_host: 255.255.255.255
+  map_port: "7781"
+  lidar_interval: 1500ms
+
+# A scan still takes ~0.5 s to arrive; keep some headroom over fang's 5 s.
+esp32:
+  watchdog_timeout: 15s
+
+udp:
+  id: map_udp
+  port: ${map_port}
+  addresses:
+    - ${map_host}
+
+# No id on purpose: this dict merges into fang's single uart_bus and adds a
+# second debug step that runs after fang's own parser.
+uart:
+  rx_buffer_size: 8192
+  debug:
+    sequence:
+      - lambda: |-
+          static const char *HDR = "GetLDSScan";
+          if (bytes.size() < 200) return;
+          if (memcmp(bytes.data(), HDR, strlen(HDR)) != 0) return;
+          const int off = 0;   // LiDAR front offset in degrees
+          int front = 99999, left = 99999, right = 99999, back = 99999;
+          int closest = 99999, closest_ang = -1, valid = 0;
+          uint16_t dist[360] = {0};
+          std::string s(bytes.begin(), bytes.end());
+          size_t pos = 0;
+          while (pos < s.size()) {
+            size_t nl = s.find('\n', pos);
+            if (nl == std::string::npos) nl = s.size();
+            int a, d, in; unsigned e;
+            if (sscanf(s.c_str() + pos, "%d,%d,%d,%x", &a, &d, &in, &e) == 4
+                && a >= 0 && a < 360 && e == 0 && d > 60 && d < 6000) {
+              valid++;
+              dist[a] = (uint16_t) d;
+              int r = ((a - off) % 360 + 360) % 360;
+              if (d < closest) { closest = d; closest_ang = r; }
+              if (r >= 345 || r <= 15)        front = std::min(front, d);
+              else if (r >= 75 && r <= 105)   left  = std::min(left, d);
+              else if (r >= 255 && r <= 285)  right = std::min(right, d);
+              else if (r >= 165 && r <= 195)  back  = std::min(back, d);
+            }
+            pos = nl + 1;
+          }
+          if (valid < 30) return;
+          auto pub = [](esphome::sensor::Sensor *x, int v) {
+            x->publish_state(v == 99999 ? NAN : v / 10.0f);
+          };
+          pub(id(lidar_front), front);
+          pub(id(lidar_left), left);
+          pub(id(lidar_right), right);
+          pub(id(lidar_back), back);
+          pub(id(lidar_closest), closest);
+          id(lidar_closest_angle).publish_state(closest_ang);
+          id(lidar_valid).publish_state(valid);
+          id(last_scan_ms) = millis();
+
+          // ---- raw scan to the Neato Map add-on (format: see protocol.py) ----
+          if (!id(map_stream).state) return;
+          const std::string robot = "${name}";
+          std::vector<uint8_t> pkt;
+          pkt.reserve(32 + robot.size() + 720);
+          pkt.insert(pkt.end(), {'N', 'M', 'P', '1'});
+          pkt.push_back((uint8_t) std::min<size_t>(robot.size(), 32));
+          pkt.insert(pkt.end(), robot.begin(), robot.begin() + std::min<size_t>(robot.size(), 32));
+          pkt.push_back(0);                       // flags: no pose, no odometry yet
+          pkt.insert(pkt.end(), 20, 0);           // pose (12) + odometry (8)
+          for (int i = 0; i < 360; i++) {
+            pkt.push_back(dist[i] & 0xFF);
+            pkt.push_back(dist[i] >> 8);
+          }
+          id(map_udp).send_packet(pkt);
+
+# Never run. Having a udp.write action makes ESPHome open the send socket,
+# which send_packet() in the parser above needs.
+script:
+  - id: map_udp_enable_send
+    then:
+      - udp.write:
+          id: map_udp
+          data: "NMP0"
+
+globals:
+  - id: last_scan_ms
+    type: uint32_t
+    initial_value: '0'
+
+text_sensor:
+  - platform: homeassistant
+    id: vac_state
+    entity_id: vacuum.${name}
+    internal: true
+
+switch:
+  - platform: template
+    id: lidar_enabled
+    name: "lidar_enabled_${name}"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    id: lidar_force
+    name: "lidar_scan_always_${name}"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    id: map_stream
+    name: "map_stream_${name}"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+interval:
+  - interval: ${lidar_interval}
+    then:
+      - if:
+          condition:
+            lambda: 'return id(lidar_enabled).state && (id(vac_state).state == "cleaning" || id(lidar_force).state);'
+          then:
+            - uart.write:
+                id: uart_bus
+                data: "GetLDSScan\n"
+
+sensor:
+  - {platform: template, id: lidar_front,   name: "lidar_front_${name}",   unit_of_measurement: cm, accuracy_decimals: 0}
+  - {platform: template, id: lidar_left,    name: "lidar_left_${name}",    unit_of_measurement: cm, accuracy_decimals: 0}
+  - {platform: template, id: lidar_right,   name: "lidar_right_${name}",   unit_of_measurement: cm, accuracy_decimals: 0}
+  - {platform: template, id: lidar_back,    name: "lidar_back_${name}",    unit_of_measurement: cm, accuracy_decimals: 0}
+  - {platform: template, id: lidar_closest, name: "lidar_closest_${name}", unit_of_measurement: cm, accuracy_decimals: 0}
+  - {platform: template, id: lidar_closest_angle, name: "lidar_closest_angle_${name}", unit_of_measurement: "°", accuracy_decimals: 0}
+  - {platform: template, id: lidar_valid,   name: "lidar_valid_points_${name}", accuracy_decimals: 0, entity_category: diagnostic}

@@ -1,0 +1,15 @@
+# neato-map
+
+Home Assistant add-on plus ESPHome package that turns the built-in LiDAR of a
+Neato Botvac Connected (gen2) running the fang / neato-brainslug ESPHome
+firmware into a floor map.
+
+- `neato_map/` – the add-on (Python, numpy, Pillow). See `neato_map/DOCS.md`.
+- `esphome/neato_map.yaml` – ESPHome package: LiDAR sector sensors and raw
+  scans over UDP to the add-on.
+- `esphome/fang_gen2.yaml` – copy of fang's `config/comp/gen2.yaml` with one
+  change: no per-line logging of LiDAR scans (that froze the ESP ~4 s per scan).
+- `tests/` – simulator (`python3 tests/sim.py 300`) and an end-to-end UDP test.
+
+Nothing in this repository is specific to one home: robot names, addresses
+and passwords live in the device YAML and the add-on options.

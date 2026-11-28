@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+*.png
+!neato_map/icon.png

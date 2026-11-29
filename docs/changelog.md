@@ -3,7 +3,8 @@
 ## 2026-11-29 (live safety sensors)
 - H1 result with the live card: drop sensors 0 mm on the surface, ~140 mm
   over a table edge, ~182 mm lifted (wheel drop on). Bumpers on when pressed.
-  Cliff threshold set to ≥ 40 mm in the design.
+  Cliff threshold set to ≥ 40 mm in the design. Carpet and the darkest floor
+  read 0 mm, so no false cliffs. Test H1 passed.
 - New optional package `esphome/neato_sensors.yaml` + `docs/live-sensors.md`:
   drop (cliff), wheel-drop, bumper, wall, accel Z and magnetic sensors as
   read-only HA entities, polled while `sensor_poll_<robot>` is on. Built

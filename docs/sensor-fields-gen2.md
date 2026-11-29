@@ -70,9 +70,12 @@ for safety reactions.
 | Front over a table edge | 140 / 141 mm | off | off |
 | Lifted completely | 183 / 182 mm | both on | off |
 | Bumper pressed by hand | 0 / 0 mm | off | both front on |
+| Carpet | 0 / 0 mm | off | off |
+| Darkest floor at home (stood there the whole test) | 0 / 0 mm | off | off |
 
 `DropSensor*` is the extra distance below the sensor: 0 = floor right there,
 a drop gives a large value. Works in TestMode. Earlier serial samples were all
 0 because the sensor windows were not yet over the edge. Cliff threshold for
-the exploration design: ≥ 40 mm (to be checked on rugs and dark floors).
+the exploration design: ≥ 40 mm. Carpet and the darkest floor stayed at 0,
+so no false cliffs seen.
 

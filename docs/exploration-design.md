@@ -138,7 +138,7 @@ layout changes).
 | robot radius | 170 mm |
 | wheel base | ~240 mm (calibrate) |
 | deadman | 800 ms |
-| cliff threshold | drop sensor ≥ 40 mm (floor reads 0; H1: edge 140, lifted ~182) |
+| cliff threshold | drop sensor ≥ 40 mm (H1 passed: floor/carpet/dark floor 0, edge 140, lifted ~182) |
 | max run | 15 min |
 
 ---

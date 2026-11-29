@@ -1,6 +1,9 @@
 # Project log
 
 ## 2026-11-29 (firmware research)
+- Captured the full gen2 serial command set (40 commands) via `Help` at DEBUG;
+  saved as `docs/serial-command-set-gen2.md`. Confirmed no `GetRobotPos` on
+  gen2; `GetMotors`, `PlaySound`, `Upload` present.
 - New `docs/firmware-research.md`: what is known about the gen2 serial shell, safe/unsafe command list, discovery plan. Read-only discovery only.
 
 ## 2026-11-28

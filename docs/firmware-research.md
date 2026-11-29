@@ -45,4 +45,12 @@ never stored in or linked from this repo.
 
 ## Results
 
-(none yet)
+- 2026-11-29: full `Help` captured on Conchita (same firmware both robots).
+  See `serial-command-set-gen2.md` for the 40-command catalogue. Method:
+  set `select.<robot>_logger_select` to DEBUG, send `Help`, read the raw
+  reply from the ESPHome device log (`uart_debug` `<<<` lines); set logger
+  back to INFO after (DEBUG slows the LiDAR loop).
+- Firmware: BotVac Connected 905-0249, **2.2.0.296**.
+- Key: no `GetRobotPos` on gen2 (map needs `GetMotors` odometry); `PlaySound`
+  and `Upload` both exist (see the catalogue).
+

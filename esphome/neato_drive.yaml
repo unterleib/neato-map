@@ -194,7 +194,8 @@ interval:
             char buf[96];
             snprintf(buf, sizeof(buf),
                      "SetMotor LWheelDist %d RWheelDist %d Speed %d\n", ld, rd, spd);
-            id(uart_bus).write_str("SetMotor LWheelEnable RWheelEnable\n");
+            // Enable only when starting to move: less traffic on the serial line.
+            if (!id(joy_moving)) id(uart_bus).write_str("SetMotor LWheelEnable RWheelEnable\n");
             id(uart_bus).write_str(buf);
             id(joy_moving) = true;
             id(drive_idle_timer).execute();

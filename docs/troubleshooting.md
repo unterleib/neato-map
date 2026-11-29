@@ -116,3 +116,9 @@ Solved with the live entities: the drop sensors work. Over the edge they read
 ~140 mm, lifted ~182 mm, on the surface 0 mm (see `sensor-fields-gen2.md`).
 The earlier 0 readings were taken with the sensor windows still over the table.
 
+## Guard reacts ~2 s late (2026-11-29)
+First guard test: bump or table edge -> ~2 s until stop/back-up. Fix in guard
+v2: one request at a time (wait for the answer), no LiDAR scans while moving,
+fewer joystick commands. Also check Logger select is INFO, not DEBUG. Test
+only on blocks until the delay is measured below ~0.3 s.
+

@@ -1,5 +1,10 @@
 # Project log
 
+## 2026-11-29 (safety guard v2)
+- First test: ~2 s reaction delay (robot caught at the table edge). Guard v2:
+  request/answer pacing instead of fixed 120 ms polling, LiDAR paused while
+  moving, joystick enable only on start. Testing on blocks only until fixed.
+
 ## 2026-11-29 (safety guard, stage 1)
 - New optional package `esphome/neato_guard.yaml` + `docs/safety-guard.md`:
   in drive mode the ESP polls cliff/wheel-drop/bumpers every 120 ms and stops

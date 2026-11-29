@@ -5,10 +5,12 @@ stock robot has during cleaning, running on the ESP only (no HA or Wi-Fi in
 the loop).
 
 ## What it does
-While `drive_mode_<robot>` is on, the ESP sends one sensor request every
-`guard_poll` (120 ms): two `GetAnalogSensors` for each `GetDigitalSensors`.
-So the cliff sensors are read about every 0.12–0.24 s, wheels and bumpers
-every 0.36 s. After each reply:
+While `drive_mode_<robot>` is on, the ESP asks for the sensors back to back:
+the next request goes out as soon as the previous answer arrived (or after
+`guard_reply_timeout_ms`), two `GetAnalogSensors` for each
+`GetDigitalSensors`. This never queues requests up. While the robot moves,
+LiDAR scans pause (stop-and-scan), because one scan blocks the serial line for
+~0.5 s. After each reply:
 
 | Trip | Condition | Reaction |
 |---|---|---|
@@ -33,8 +35,8 @@ Device YAML, `neato_map` package files, in this order:
 at 100 mm/s the robot moves ~25 mm between two cliff readings.
 
 ## Limits
-- A LiDAR scan blocks the serial line for ~0.5 s, so a cliff reply can be
-  that late. Keep speed at 100 mm/s.
+- Keep Logger select at INFO. DEBUG logging slows the ESP loop by seconds.
+- Keep speed at 100 mm/s.
 - The guard only acts in drive mode. During a normal clean the robot's own
   firmware protects itself.
 - Not yet tested on the robot: tests H2/H3 (on blocks) come first.
@@ -46,3 +48,10 @@ at 100 mm/s the robot moves ~25 mm between two cliff readings.
 | H3 | Same, press the bumper | stop + back; `guard_last_trip` = bumper |
 | H4 | Lift the robot while the stick is held | wheels stop, no backing; wheel drop |
 | H5 | Then on the floor at a low step, slow, hand ready | stops and backs off the edge |
+
+## Test log
+- v1 (fixed 120 ms polling, LiDAR scanning while driving), first test on the
+  table: reaction to a bump or an edge took ~2 s; the robot had to be caught.
+  Likely causes: requests queued faster than the robot answered, LiDAR scans
+  blocking the line, and possibly Logger at DEBUG. v2: request/answer pacing,
+  stop-and-scan, joystick sends `LWheelEnable` only when starting.

@@ -1,8 +1,10 @@
 # neato-map ESPHome package (optional): safety reflexes for drive mode.
 #
 # While drive mode is on, the ESP polls the robot's own cliff (drop),
-# wheel-drop and bumper sensors several times per second and stops the wheels
-# itself, without Home Assistant or Wi-Fi:
+# wheel-drop and bumper sensors back to back (next request as soon as the
+# answer arrives) and stops the wheels itself, without Home Assistant or Wi-Fi.
+# While the robot moves, LiDAR scans pause (a scan blocks the serial line for
+# ~0.5 s); they run again while it stands still.
 #   cliff  (DropSensorLeft/Right >= guard_cliff_mm) -> stop, back up
 #   bumper (any front/side bit)                     -> stop, back up
 #   wheel drop (robot lifted / wheel over an edge)  -> stop, no backing up
@@ -16,16 +18,19 @@
 
 substitutions:
   guard_cliff_mm: "40"          # drop sensor value that counts as a cliff
-  guard_poll: 120ms             # one sensor request per tick (A, D, A, A, D, ...)
+  guard_tick: 20ms              # how often the guard checks if it may send the next request
+  guard_reply_timeout_ms: "300" # resend if no answer within this
   guard_backup_mm: "100"        # how far to back up after a cliff or bump
   guard_backup_speed: "80"      # mm/s
   guard_trip_window_ms: "10000"
 
 globals:
-  - {id: guard_tick,       type: int,      restore_value: 'no', initial_value: '0'}
+  - {id: guard_tick_n,     type: int,      restore_value: 'no', initial_value: '0'}
   - {id: guard_trips,      type: int,      restore_value: 'no', initial_value: '0'}
   - {id: guard_first_trip, type: uint32_t, restore_value: 'no', initial_value: '0'}
   - {id: guard_backup,     type: bool,     restore_value: 'no', initial_value: 'false'}
+  - {id: guard_waiting,    type: bool,     restore_value: 'no', initial_value: 'false'}
+  - {id: guard_sent_ms,    type: uint32_t, restore_value: 'no', initial_value: '0'}
 
 # No id on purpose: merges into fang's uart_bus. Runs after the sensor parser
 # in neato_sensors.yaml, so the sensor states are fresh here.
@@ -33,11 +38,12 @@ uart:
   debug:
     sequence:
       - lambda: |-
-          if (!id(drive_mode).state || id(guard_stop).is_running()) return;
           if (bytes.size() < 20) return;
           bool analog  = memcmp(bytes.data(), "GetAnalogSensors", 16) == 0;
           bool digital = bytes.size() >= 17 && memcmp(bytes.data(), "GetDigitalSensors", 17) == 0;
           if (!analog && !digital) return;
+          id(guard_waiting) = false;          // answer arrived: next request may go
+          if (!id(drive_mode).state || id(guard_stop).is_running()) return;
           const char *why = nullptr;
           bool backup = true;
           if (analog) {
@@ -91,14 +97,22 @@ script:
             - delay: 300ms
 
 interval:
-  - interval: ${guard_poll}
+  - interval: ${guard_tick}
     then:
       - lambda: |-
-          if (!id(drive_mode).state) { id(guard_trips) = 0; return; }
+          if (!id(drive_mode).state) { id(guard_trips) = 0; id(guard_waiting) = false; return; }
+          // Stop-and-scan: no LiDAR scans while the wheels turn.
+          bool moving = id(joy_moving) || id(guard_stop).is_running();
+          if (moving && id(lidar_force).state) id(lidar_force).turn_off();
+          if (!moving && !id(lidar_force).state) id(lidar_force).turn_on();
+          uint32_t now = millis();
+          if (id(guard_waiting) && now - id(guard_sent_ms) < ${guard_reply_timeout_ms}) return;
           // 2 of 3 requests are analog (cliff), 1 of 3 digital (wheels, bumpers)
-          id(guard_tick) = (id(guard_tick) + 1) % 3;
-          id(uart_bus).write_str(id(guard_tick) == 2 ? "GetDigitalSensors\n"
-                                                     : "GetAnalogSensors\n");
+          id(guard_tick_n) = (id(guard_tick_n) + 1) % 3;
+          id(uart_bus).write_str(id(guard_tick_n) == 2 ? "GetDigitalSensors\n"
+                                                       : "GetAnalogSensors\n");
+          id(guard_waiting) = true;
+          id(guard_sent_ms) = now;
 
 text_sensor:
   - platform: template

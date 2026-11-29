@@ -1,5 +1,16 @@
 # Project log
 
+## 2026-11-29 (exploration mode design)
+- New `docs/exploration-design.md`: design only, nothing built or flashed.
+  Goal: do from outside what the stock software does, kept lean. Planner in
+  the add-on, reflexes on the ESP (cliff, wheel drop, bumper, LiDAR stop,
+  deadman). Mapping: anchor wall, wall-follow outline, then fill the gaps
+  from the nearest viewpoints, then return. Lawnmower rows only as an
+  optional coverage mode. Hand tests at a table edge before floor tests.
+- First draft had a heavier safety framework (latching, map layers, many
+  parameters); trimmed on request to the stock-robot level. Magnetic strips
+  and accelerometer are optional extras.
+
 ## 2026-11-29 (README illustration)
 - Added `docs/images/neato-map-overview.svg`, a hand-drawn SVG overview shown
   at the top of the README: robot LiDAR, ESP32-C3 on UART, UDP to the add-on,

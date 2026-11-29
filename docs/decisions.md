@@ -12,6 +12,9 @@
 | 2026-11-28 | Repo made public | Private add-on repos need a token in the add-on store URL and in ESPHome; fine-grained tokens kept failing (403). The repo holds no private data |
 | 2026-11-29 | README illustration is a hand-written SVG in `docs/images/` | Free, tiny, diffable, editable by hand; own background so it works in GitHub light and dark mode; the map in it is invented, no real floor plan |
 | 2026-11-29 | Firmware research is read-only over the serial shell; no dumping, flashing or calibration commands | A bricked robot can't be replaced (Neato is gone); proprietary images can't go in a public repo |
+| 2026-11-29 | Exploration: reflexes on the ESP, planner in the add-on; keep it at stock-robot level, no heavy framework | Wi-Fi lag or an add-on crash must never be able to cause a fall or a hard hit |
+| 2026-11-29 | Mapping = outline + fill gaps, no lawnmower rows | LiDAR sees ~4.5 m, so rows waste time; rows stay as an optional coverage mode |
+| 2026-11-29 | After a cliff trip: stop, back up straight, then turn | Turning in place swings the front corners further over the edge |
 
 ## Live map update speed (2026-11-29)
 Delay between robot movement and picture was 5-15 s: 5 s write interval plus

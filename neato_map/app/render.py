@@ -148,7 +148,7 @@ def _clean_walls(wall: np.ndarray, floor: np.ndarray) -> np.ndarray:
     return keep
 
 
-def render_png(r, path: str):
+def render_png(r, path: str, style: str = "detailed"):
     g = r.grid
     known = np.abs(g) > 0.5
     n = r.n
@@ -163,10 +163,11 @@ def render_png(r, path: str):
     img = np.empty(sub.shape + (3,), np.uint8)
     img[:] = BG
     img[sub < -0.5] = FLOOR
-    wall = _clean_walls(_thin(sub) & (r.hits[y0:y1, x0:x1] >= MIN_HITS),
-                        sub < -0.5)
+    clean = style == "clean"
+    cells = (_thin(sub) if clean else sub > 0.6) & (r.hits[y0:y1, x0:x1] >= MIN_HITS)
+    wall = _clean_walls(cells, sub < -0.5)
     segs = []
-    if wall.sum() >= LINE_MIN:
+    if clean and wall.sum() >= LINE_MIN:
         segs, wall = _fit_lines(wall)
     img[wall] = WALL
     # image rows grow downward, map y grows to the left of the dock -> flip

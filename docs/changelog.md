@@ -45,3 +45,6 @@
 - Add-on 0.1.5: wall straightening at render time (Hough + least-squares
   segments). Tested in the simulator only; walls are drawn straight but not
   forced to right angles, since the map is rotated by the dock heading.
+- Add-on 0.1.6: option `wall_style` (`detailed` default / `clean`). Feedback:
+  thinning and straight lines removed useful detail (furniture shapes), so the
+  detailed cell view is the default again; `clean` stays available.

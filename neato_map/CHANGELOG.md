@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+- New option `wall_style`: `detailed` (default) draws every wall cell, only
+  stray dots and tiny blobs removed; `clean` thins walls and draws long
+  stretches as straight lines (0.1.4/0.1.5 behaviour), which loses detail.
+
 ## 0.1.5
 - Straight walls in the picture: long stretches of wall cells (12 cells = 60 cm
   or more) are found with a Hough transform, refitted by least squares and

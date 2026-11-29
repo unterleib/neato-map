@@ -28,7 +28,7 @@ def load_options() -> dict:
         "udp_port": 7781, "resolution_mm": 50, "map_size_m": 40,
         "lidar_angle_offset_deg": 0, "search_mm": 400, "search_deg": 20,
         "new_run_gap_s": 300, "save_interval_s": 5, "reset_maps": False,
-        "record_scans": True,
+        "record_scans": True, "wall_style": "detailed",
         "log_level": "info",
     }
     try:
@@ -111,7 +111,8 @@ def main():
             for name in list(dirty):
                 r = robots[name]
                 try:
-                    render_png(r, os.path.join(OUT_DIR, f"{name}_map.png"))
+                    render_png(r, os.path.join(OUT_DIR, f"{name}_map.png"),
+                               opt["wall_style"])
                     r.save(os.path.join(STATE_DIR, f"{name}.npz"))
                     log.info("%s: map saved (%d scans, %d matched, score %.2f)",
                              name, r.scans, r.matched, r.last_score)

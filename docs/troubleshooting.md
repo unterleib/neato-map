@@ -102,3 +102,8 @@ One `GetAnalogSensors` reply in TestMode (robot level, AccelerometerZ ≈ 1000 m
 showed `DropSensorLeft,mm,0` and `DropSensorRight,mm,0`. Unknown yet whether 0
 means "floor close", "sensor off in TestMode" or "no reading". Next: read the
 values with TestMode off, flat and held over an edge, to see if they change.
+Second try (TestMode on): front lip over the table edge, drive wheels still on
+the table → `DropSensorLeft/Right` still 0 mm. So either the drop sensors sit
+further back than the front lip, or they read 0 in TestMode. Next: find the
+two drop sensor windows on the underside, put those over the edge, and read
+once with TestMode on and once with it off.

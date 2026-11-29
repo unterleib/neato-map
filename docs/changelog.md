@@ -1,6 +1,10 @@
 # Project log
 
 ## 2026-11-29 (safety guard v2)
+- Root cause of the delay: fang's per-line `log_string()` (10 ms pause per
+  line) on every sensor reply blocked the ESP loop ~1 s (`uart took a long
+  time ... 1143 ms`). `fang_gen2.yaml` now skips per-line logging for sensor
+  replies and SetMotor echoes.
 - First test: ~2 s reaction delay (robot caught at the table edge). Guard v2:
   request/answer pacing instead of fixed 120 ms polling, LiDAR paused while
   moving, joystick enable only on start. Testing on blocks only until fixed.

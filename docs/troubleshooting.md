@@ -121,4 +121,13 @@ First guard test: bump or table edge -> ~2 s until stop/back-up. Fix in guard
 v2: one request at a time (wait for the answer), no LiDAR scans while moving,
 fewer joystick commands. Also check Logger select is INFO, not DEBUG. Test
 only on blocks until the delay is measured below ~0.3 s.
+Root cause found in the log of the v1 test (Logger at INFO): `uart took a long
+time for an operation (889 ms / 1143 ms)`. fang's parser calls `log_string()`
+for every reply line, and that pauses 10 ms per line. The safety polling
+returns ~12-18 lines per reply several times per second, so the ESP loop was
+blocked ~1 s at a time. Fix in `fang_gen2.yaml`: no per-line logging for
+GetAnalogSensors, GetDigitalSensors, GetMotors and SetMotor echoes (same fix
+as for GetLDSScan earlier). Also seen: the robot runs commands strictly in
+order, so moves already queued run before a stop; the joystick now sends
+fewer commands.
 

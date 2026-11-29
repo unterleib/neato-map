@@ -21,7 +21,10 @@ substitutions:
   # --- Analog joystick (hold-to-move) ---
   joy_max_speed: "200"         # mm/s at full throttle (cap; raise carefully)
   joy_turn_gain: "0.7"         # how hard steer differentials the wheels (0..1)
-  joy_refresh_mm: "300"        # target distance resent each tick (keeps her rolling)
+  joy_lead_ms: "400"           # each move only reaches this far ahead (speed x time),
+                               # so she stops by herself soon after commands stop
+  joy_sensor_max_age_ms: "300" # with the guard: no new move if the last clean
+                               # cliff reading is older than this
   joy_tick: 150ms              # how often the stick position is turned into a move
   joy_deadman_ms: "600"        # stop if no fresh stick update within this (ms)
   joy_deadzone: "0.08"         # ignore tiny stick wobble around centre
@@ -129,6 +132,13 @@ globals:
   - {id: joy_steer,    type: float,    restore_value: 'no', initial_value: '0'}
   - {id: joy_last_ms,  type: uint32_t, restore_value: 'no', initial_value: '0'}
   - {id: joy_moving,   type: bool,     restore_value: 'no', initial_value: 'false'}
+  # Set by the optional safety guard (neato_guard.yaml). While true the stick
+  # is ignored; it clears once the stick is back in the centre.
+  - {id: drive_hold,   type: bool,     restore_value: 'no', initial_value: 'false'}
+  # Set by the guard: drive_gated = guard present, drive_ok_ms = time of the
+  # last cliff reading that showed floor. No fresh reading, no move.
+  - {id: drive_gated,  type: bool,     restore_value: 'no', initial_value: 'false'}
+  - {id: drive_ok_ms,  type: uint32_t, restore_value: 'no', initial_value: '0'}
 
 number:
   - platform: template
@@ -167,9 +177,25 @@ interval:
     then:
       - lambda: |-
           const float dead = ${joy_deadzone};
+          if (id(drive_hold)) {
+            bool centred = fabsf(id(joy_throttle)) <= dead && fabsf(id(joy_steer)) <= dead;
+            bool stale = (millis() - id(joy_last_ms)) >= ${joy_deadman_ms};
+            if (centred || stale) id(drive_hold) = false;
+            id(joy_moving) = false;
+            return;
+          }
           bool fresh  = (millis() - id(joy_last_ms)) < ${joy_deadman_ms};
           bool active = id(drive_mode).state && fresh &&
                         (fabsf(id(joy_throttle)) > dead || fabsf(id(joy_steer)) > dead);
+          bool sensors_ok = !id(drive_gated) ||
+                            (millis() - id(drive_ok_ms)) < ${joy_sensor_max_age_ms};
+          if (active && !sensors_ok) {
+            // No fresh cliff reading (serial line busy): send nothing new and
+            // let the short move run out. Stop now if she was moving.
+            if (id(joy_moving)) id(uart_bus).write_str("SetMotor LWheelDisable RWheelDisable\n");
+            id(joy_moving) = false;
+            return;
+          }
           if (active) {
             float t = id(joy_throttle);
             float s = id(joy_steer) * ${joy_turn_gain};
@@ -177,14 +203,17 @@ interval:
             float rw = t - s;
             float m = fmaxf(fmaxf(fabsf(lw), fabsf(rw)), 1.0f);
             lw /= m; rw /= m;                               // normalise to -1..1
-            int ld  = (int) lroundf(lw * ${joy_refresh_mm});
-            int rd  = (int) lroundf(rw * ${joy_refresh_mm});
             int spd = (int) lroundf(fmaxf(fabsf(lw), fabsf(rw)) * ${joy_max_speed});
             if (spd < 20) spd = 20;
+            // Short move: distance = speed x lead time (at least 20 mm).
+            float lead = fmaxf(spd * ${joy_lead_ms} / 1000.0f, 20.0f);
+            int ld  = (int) lroundf(lw * lead);
+            int rd  = (int) lroundf(rw * lead);
             char buf[96];
             snprintf(buf, sizeof(buf),
                      "SetMotor LWheelDist %d RWheelDist %d Speed %d\n", ld, rd, spd);
-            id(uart_bus).write_str("SetMotor LWheelEnable RWheelEnable\n");
+            // Enable only when starting to move: less traffic on the serial line.
+            if (!id(joy_moving)) id(uart_bus).write_str("SetMotor LWheelEnable RWheelEnable\n");
             id(uart_bus).write_str(buf);
             id(joy_moving) = true;
             id(drive_idle_timer).execute();

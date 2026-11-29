@@ -1,5 +1,76 @@
 # Project log
 
+## 2026-11-29 (guard: turn after backing up)
+- After a cliff or bump the guard now backs up 100 mm and then turns ~45 deg
+  left in place (`guard_turn_mm` 94, `guard_turn_speed` 60), so she faces
+  away and the next stick push doesn't go straight back at the edge.
+
+## 2026-11-29 (safety guard v3.1)
+- v3 table test passed: the robot stopped at the edge (cliff 140 mm) and backed
+  up; no fall. But driving stuttered (move, stop, wait). Cause: every short
+  stop switched LiDAR scans back on; a scan blocks the serial line, the cliff
+  readings pause, the freshness gate stops her, which counts as stopped again.
+- `neato_guard.yaml`: scans only after `guard_scan_idle_ms` (1500 ms) without
+  any stick input, not on every stop.
+
+## 2026-11-29 (safety guard v3)
+- Floor-edge test with v2: the robot still drove over a table edge. No ESP
+  stall any more, but the serial line went ~1.8 s without a cliff reading while
+  each joystick move asked for 300 mm, so she drove on blind.
+- `neato_drive.yaml`: moves are now short (`joy_lead_ms` 400: distance = speed
+  x 0.4 s, e.g. 40 mm at 100 mm/s, replaces `joy_refresh_mm`). With the guard,
+  no new move is sent unless a cliff reading showing floor is < 300 ms old
+  (`joy_sensor_max_age_ms`); otherwise the wheels stop.
+- `neato_guard.yaml`: resend timeout 800 ms (was 300) so requests don't pile
+  up; feeds the freshness gate.
+
+## 2026-11-29 (safety guard v2)
+- Root cause of the delay: fang's per-line `log_string()` (10 ms pause per
+  line) on every sensor reply blocked the ESP loop ~1 s (`uart took a long
+  time ... 1143 ms`). `fang_gen2.yaml` now skips per-line logging for sensor
+  replies and SetMotor echoes.
+- First test: ~2 s reaction delay (robot caught at the table edge). Guard v2:
+  request/answer pacing instead of fixed 120 ms polling, LiDAR paused while
+  moving, joystick enable only on start. Testing on blocks only until fixed.
+
+## 2026-11-29 (safety guard, stage 1)
+- New optional package `esphome/neato_guard.yaml` + `docs/safety-guard.md`:
+  in drive mode the ESP polls cliff/wheel-drop/bumpers every 120 ms and stops
+  the wheels itself (cliff >= 40 mm or bumper: stop + back up 100 mm; wheel
+  drop: stop). 3 trips in 10 s turn drive mode off. Not yet tested on a robot.
+- `neato_drive.yaml`: new global `drive_hold`; the joystick ignores input
+  while it is set and clears it once the stick is centred. No change without
+  the guard.
+
+## 2026-11-29 (live safety sensors)
+- H1 result with the live card: drop sensors 0 mm on the surface, ~140 mm
+  over a table edge, ~182 mm lifted (wheel drop on). Bumpers on when pressed.
+  Cliff threshold set to ≥ 40 mm in the design. Carpet and the darkest floor
+  read 0 mm, so no false cliffs. Test H1 passed.
+- New optional package `esphome/neato_sensors.yaml` + `docs/live-sensors.md`:
+  drop (cliff), wheel-drop, bumper, wall, accel Z and magnetic sensors as
+  read-only HA entities, polled while `sensor_poll_<robot>` is on. Built
+  because reading these through raw commands and copied logs was too slow for
+  test H1. Config validated with ESPHome 2026.11.1 (stand-in for fang).
+- Finding: bumper bits read fine over serial (LFRONTBIT = 1 when pressed).
+  Lifting the robot during a clean gives robot error 239, shown on the robot
+  as "Please put me down on the floor" (fang's Robot Error entity shows
+  `239 -`). `DropSensorLeft/Right` read 0 mm in all 4 samples so far.
+
+## 2026-11-29 (exploration mode design)
+- First H1 attempt: robot driven over a table edge in drive mode, caught by hand (no cliff
+  stop in TestMode, as expected). Drop sensors read 0 mm in TestMode. See
+  troubleshooting. H1 must be done by hand with drive mode off.
+- New `docs/exploration-design.md`: design only, nothing built or flashed.
+  Goal: do from outside what the stock software does, kept lean. Planner in
+  the add-on, reflexes on the ESP (cliff, wheel drop, bumper, LiDAR stop,
+  deadman). Mapping: anchor wall, wall-follow outline, then fill the gaps
+  from the nearest viewpoints, then return. Lawnmower rows only as an
+  optional coverage mode. Hand tests at a table edge before floor tests.
+- First draft had a heavier safety framework (latching, map layers, many
+  parameters); trimmed on request to the stock-robot level. Magnetic strips
+  and accelerometer are optional extras.
+
 ## 2026-11-29 (README illustration)
 - Added `docs/images/neato-map-overview.svg`, a hand-drawn SVG overview shown
   at the top of the README: robot LiDAR, ESP32-C3 on UART, UDP to the add-on,

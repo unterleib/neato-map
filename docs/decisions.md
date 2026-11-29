@@ -12,6 +12,9 @@
 | 2026-11-28 | Repo made public | Private add-on repos need a token in the add-on store URL and in ESPHome; fine-grained tokens kept failing (403). The repo holds no private data |
 | 2026-11-29 | README illustration is a hand-written SVG in `docs/images/` | Free, tiny, diffable, editable by hand; own background so it works in GitHub light and dark mode; the map in it is invented, no real floor plan |
 | 2026-11-29 | Firmware research is read-only over the serial shell; no dumping, flashing or calibration commands | A bricked robot can't be replaced (Neato is gone); proprietary images can't go in a public repo |
+| 2026-11-29 | Exploration: reflexes on the ESP, planner in the add-on; keep it at stock-robot level, no heavy framework | Wi-Fi lag or an add-on crash must never be able to cause a fall or a hard hit |
+| 2026-11-29 | Mapping = outline + fill gaps, no lawnmower rows | LiDAR sees ~4.5 m, so rows waste time; rows stay as an optional coverage mode |
+| 2026-11-29 | After a cliff trip: stop, back up straight, then turn | Turning in place swings the front corners further over the edge |
 
 ## Live map update speed (2026-11-29)
 Delay between robot movement and picture was 5-15 s: 5 s write interval plus
@@ -27,3 +30,9 @@ the motors and test mode ends a clean), (3) own drive commands in test mode.
 Chosen: (3), manual first (button pad, short steps, idle timeout), because
 automatic driving would need our own cliff/bumper handling. Automatic
 exploration is a later, separately tested step.
+| 2026-11-29 | Guard checks run inside the UART reply parser on the ESP | The stop goes out the moment a bad value arrives, with no HA or Wi-Fi in the loop |
+| 2026-11-29 | Cliff threshold 40 mm | Floor/carpet/dark floor read 0, a table edge 140 mm: large margin both ways |
+| 2026-11-29 | No per-line UART logging for sensor replies and SetMotor | `log_string()` waits 10 ms per line; at safety polling rates that blocked the ESP ~1 s |
+| 2026-11-29 | Joystick moves only 0.4 s ahead and only with a fresh cliff reading (< 300 ms) | A stalled serial line must stop the robot, not let a long move run on blind |
+| 2026-11-29 | In drive mode, LiDAR scans only after 1.5 s without stick input | A scan pauses the cliff readings; scanning at every short stop made driving stutter |
+| 2026-11-29 | Guard recovery: back up 100 mm, then turn ~45 deg left | Owner's request; same order as the stock robot (back first, then turn). Always left for now; turning away from the tripped side can come later |

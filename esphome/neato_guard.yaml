@@ -1,0 +1,141 @@
+# neato-map ESPHome package (optional): safety reflexes for drive mode.
+#
+# While drive mode is on, the ESP polls the robot's own cliff (drop),
+# wheel-drop and bumper sensors back to back (next request as soon as the
+# answer arrives) and stops the wheels itself, without Home Assistant or Wi-Fi.
+# While the stick is used, LiDAR scans pause (a scan blocks the serial line for
+# ~0.5 s); they run again after guard_scan_idle_ms without stick input.
+#   cliff  (DropSensorLeft/Right >= guard_cliff_mm) -> stop, back up, turn ~45 deg left
+#   bumper (any front/side bit)                     -> stop, back up, turn ~45 deg left
+#   wheel drop (robot lifted / wheel over an edge)  -> stop, no backing up
+# After a trip the joystick is ignored until it is back in the centre.
+# Moves are short (neato_drive joy_lead_ms) and a new move is only sent while
+# the last cliff reading showing floor is fresh (joy_sensor_max_age_ms). If the
+# serial line stalls, she stops after a few cm instead of driving on blind.
+# Three trips within guard_trip_window_ms switch drive mode off.
+#
+# Needs (include in this order): fang_gen2.yaml, neato_map.yaml,
+# neato_drive.yaml, neato_sensors.yaml, neato_guard.yaml.
+# Measured values behind the threshold: docs/sensor-fields-gen2.md.
+# Set joy_max_speed to 100 in the device YAML while using the guard.
+
+substitutions:
+  guard_cliff_mm: "40"          # drop sensor value that counts as a cliff
+  guard_tick: 20ms              # how often the guard checks if it may send the next request
+  guard_reply_timeout_ms: "800" # resend if no answer within this (not sooner: avoids piling up requests)
+  guard_backup_mm: "100"        # how far to back up after a cliff or bump
+  guard_backup_speed: "80"      # mm/s
+  guard_turn_mm: "94"           # wheel travel of the turn after backing up: ~45 deg left
+                                # (pi x ~240 mm wheel base x 45/360); negative = right
+  guard_turn_speed: "60"        # mm/s wheel speed for that turn
+  guard_trip_window_ms: "10000"
+  guard_scan_idle_ms: "1500"    # LiDAR scans only after this long without stick input
+
+globals:
+  - {id: guard_tick_n,     type: int,      restore_value: 'no', initial_value: '0'}
+  - {id: guard_trips,      type: int,      restore_value: 'no', initial_value: '0'}
+  - {id: guard_first_trip, type: uint32_t, restore_value: 'no', initial_value: '0'}
+  - {id: guard_backup,     type: bool,     restore_value: 'no', initial_value: 'false'}
+  - {id: guard_waiting,    type: bool,     restore_value: 'no', initial_value: 'false'}
+  - {id: guard_sent_ms,    type: uint32_t, restore_value: 'no', initial_value: '0'}
+  - {id: guard_busy_ms,    type: uint32_t, restore_value: 'no', initial_value: '0'}
+
+# No id on purpose: merges into fang's uart_bus. Runs after the sensor parser
+# in neato_sensors.yaml, so the sensor states are fresh here.
+uart:
+  debug:
+    sequence:
+      - lambda: |-
+          if (bytes.size() < 20) return;
+          bool analog  = memcmp(bytes.data(), "GetAnalogSensors", 16) == 0;
+          bool digital = bytes.size() >= 17 && memcmp(bytes.data(), "GetDigitalSensors", 17) == 0;
+          if (!analog && !digital) return;
+          id(guard_waiting) = false;          // answer arrived: next request may go
+          if (!id(drive_mode).state || id(guard_stop).is_running()) return;
+          const char *why = nullptr;
+          bool backup = true;
+          if (analog) {
+            float l = id(drop_left).state, r = id(drop_right).state;
+            if ((!isnan(l) && l >= ${guard_cliff_mm}) || (!isnan(r) && r >= ${guard_cliff_mm}))
+              why = "cliff";
+            else if (!isnan(l) && !isnan(r))
+              id(drive_ok_ms) = millis();     // floor seen: the joystick may send the next move
+          } else {
+            if (id(wheel_drop_left).state || id(wheel_drop_right).state) {
+              why = "wheel drop"; backup = false;
+            } else if (id(bump_left_front).state || id(bump_right_front).state ||
+                       id(bump_left_side).state || id(bump_right_side).state) {
+              why = "bumper";
+            }
+          }
+          if (why == nullptr) return;
+          // Stop first, before anything else.
+          id(uart_bus).write_str("SetMotor LWheelDisable RWheelDisable\n");
+          id(drive_hold) = true;
+          id(guard_backup) = backup;
+          id(guard_reason).publish_state(why);
+          ESP_LOGW("guard", "trip: %s", why);
+          uint32_t now = millis();
+          if (id(guard_trips) == 0 || now - id(guard_first_trip) > ${guard_trip_window_ms}) {
+            id(guard_trips) = 0;
+            id(guard_first_trip) = now;
+          }
+          id(guard_trips)++;
+          id(guard_stop).execute();
+
+script:
+  - id: guard_stop
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: 'return id(guard_trips) >= 3;'
+          then:
+            - lambda: 'id(guard_reason).publish_state("3 trips: drive mode off");'
+            - switch.turn_off: drive_mode
+          else:
+            - if:
+                condition:
+                  lambda: 'return id(guard_backup);'
+                then:
+                  - delay: 200ms
+                  - uart.write: {id: uart_bus, data: "SetMotor LWheelEnable RWheelEnable\n"}
+                  - delay: 100ms
+                  - uart.write: {id: uart_bus, data: "SetMotor LWheelDist -${guard_backup_mm} RWheelDist -${guard_backup_mm} Speed ${guard_backup_speed}\n"}
+                  - delay: 1500ms
+                  # then turn left in place (~45 degrees), away from the edge
+                  - uart.write: {id: uart_bus, data: "SetMotor LWheelDist -${guard_turn_mm} RWheelDist ${guard_turn_mm} Speed ${guard_turn_speed}\n"}
+                  - delay: 1800ms
+                  - uart.write: {id: uart_bus, data: "SetMotor LWheelDisable RWheelDisable\n"}
+            - delay: 300ms
+
+interval:
+  - interval: ${guard_tick}
+    then:
+      - lambda: |-
+          id(drive_gated) = true;   // joystick moves need fresh cliff readings
+          if (!id(drive_mode).state) { id(guard_trips) = 0; id(guard_waiting) = false; return; }
+          // Stop-and-scan: no LiDAR scans while the stick is used. A scan
+          // blocks the serial line, so cliff readings pause and the joystick
+          // gate would stop her: scan only after ${guard_scan_idle_ms} ms of
+          // no stick input (not on every short gate stop, which made her stutter).
+          uint32_t now = millis();
+          const float dead = ${joy_deadzone};
+          bool stick = (now - id(joy_last_ms)) < ${joy_deadman_ms} &&
+                       (fabsf(id(joy_throttle)) > dead || fabsf(id(joy_steer)) > dead);
+          if (stick || id(joy_moving) || id(guard_stop).is_running()) id(guard_busy_ms) = now;
+          bool idle = (now - id(guard_busy_ms)) >= ${guard_scan_idle_ms};
+          if (!idle && id(lidar_force).state) id(lidar_force).turn_off();
+          if (idle && !id(lidar_force).state) id(lidar_force).turn_on();
+          if (id(guard_waiting) && now - id(guard_sent_ms) < ${guard_reply_timeout_ms}) return;
+          // 2 of 3 requests are analog (cliff), 1 of 3 digital (wheels, bumpers)
+          id(guard_tick_n) = (id(guard_tick_n) + 1) % 3;
+          id(uart_bus).write_str(id(guard_tick_n) == 2 ? "GetDigitalSensors\n"
+                                                       : "GetAnalogSensors\n");
+          id(guard_waiting) = true;
+          id(guard_sent_ms) = now;
+
+text_sensor:
+  - platform: template
+    id: guard_reason
+    name: "guard_last_trip_${name}"

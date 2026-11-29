@@ -88,3 +88,61 @@ pose estimates (wheel odometry or `GetRobotPos`) or line fitting of walls.
 Before 0.1.8 a restart reset the pose to the origin on the next scan. Fix:
 dock the robot, clear the map (`reset_maps` true, restart, false), start the
 next run from the dock. From 0.1.8 on restarts keep the pose.
+
+## Robot drove off a table edge in drive mode (2026-11-29)
+Test H1 (cliff values at a table edge) was done with the joystick in drive
+mode; the robot drove over the edge without stopping and was caught by hand.
+The drop sensors are not streamed: a value only exists when
+`GetAnalogSensors` is sent at that moment, and only one was sent (later). Expected: in TestMode the
+stock firmware does **not** stop for cliffs, and `neato_drive.yaml` has no
+cliff check yet. Rule: until the ESP reflexes exist (exploration design,
+stage 1), never drive on a raised surface; for H1 keep drive mode **off** and
+move the robot by hand.
+One `GetAnalogSensors` reply in TestMode (robot level, AccelerometerZ ≈ 1000 mG)
+showed `DropSensorLeft,mm,0` and `DropSensorRight,mm,0`. Unknown yet whether 0
+means "floor close", "sensor off in TestMode" or "no reading". Next: read the
+values with TestMode off, flat and held over an edge, to see if they change.
+Second try (TestMode on): front lip over the table edge, drive wheels still on
+the table → `DropSensorLeft/Right` still 0 mm. So either the drop sensors sit
+further back than the front lip, or they read 0 in TestMode. Next: find the
+two drop sensor windows on the underside, put those over the edge, and read
+once with TestMode on and once with it off.
+Later samples: still 0 mm (4 readings, TestMode on and off). Lifting the robot
+during a normal clean raised robot error 239 ("Please put me down on the
+floor"), so the firmware itself does detect a pickup. `GetDigitalSensors`
+showed the bumper bit working, wheel-drop bits 0 at that moment. Next: watch
+the live entities from `neato_sensors.yaml` while holding the robot.
+Solved with the live entities: the drop sensors work. Over the edge they read
+~140 mm, lifted ~182 mm, on the surface 0 mm (see `sensor-fields-gen2.md`).
+The earlier 0 readings were taken with the sensor windows still over the table.
+
+## Guard reacts ~2 s late (2026-11-29)
+First guard test: bump or table edge -> ~2 s until stop/back-up. Fix in guard
+v2: one request at a time (wait for the answer), no LiDAR scans while moving,
+fewer joystick commands. Also check Logger select is INFO, not DEBUG. Test
+only on blocks until the delay is measured below ~0.3 s.
+Root cause found in the log of the v1 test (Logger at INFO): `uart took a long
+time for an operation (889 ms / 1143 ms)`. fang's parser calls `log_string()`
+for every reply line, and that pauses 10 ms per line. The safety polling
+returns ~12-18 lines per reply several times per second, so the ESP loop was
+blocked ~1 s at a time. Fix in `fang_gen2.yaml`: no per-line logging for
+GetAnalogSensors, GetDigitalSensors, GetMotors and SetMotor echoes (same fix
+as for GetLDSScan earlier). Also seen: the robot runs commands strictly in
+order, so moves already queued run before a stop; the joystick now sends
+fewer commands.
+
+## Robot drove over the edge with guard v2 (2026-11-29)
+Log: the guard itself worked (pickup -> wheel drop, edge -> cliff + back-up),
+but on one straight run there were no `GetAnalogSensors` answers for ~1.8 s.
+The joystick kept sending moves of ~250-300 mm each, so the robot kept going
+without any cliff check and the first reading after the gap was already over
+the edge. Lesson: a reflex is only as fast as its slowest reading, so motion
+must depend on fresh readings. Fix in v3: moves only reach 0.4 s ahead, and no
+move is sent unless the last cliff reading showing floor is < 300 ms old.
+
+## Stop-and-go driving with guard v3 (2026-11-29)
+Safe, but the robot moved a bit, stopped, waited, moved again. Log: the
+`lidar_scan_always` switch flipped on and off every second and `GetLDSScan`
+ran between the moves. Each tiny stop counted as "standing still", a scan
+started, the cliff readings paused for its ~0.5-1 s, and the freshness gate
+held the next move back. Fix (v3.1): scans only after 1.5 s with no stick input.

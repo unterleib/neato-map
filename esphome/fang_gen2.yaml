@@ -217,9 +217,14 @@ uart:
 
           ESP_LOGI("uart_parser", "COMMAND: %s", command.c_str());
           // ---- OPTIONAL: print each line for debugging ----
-          // neato-map: a LiDAR scan has ~360 lines and log_string() pauses 10 ms
-          // per line, which froze the ESP for ~4 s. Skip the per-line log for scans.
-          if (command != "GetLDSScan") for (auto &line : lines) {
+          // neato-map: log_string() pauses 10 ms per line. A LiDAR scan (~360
+          // lines) froze the ESP for ~4 s, and the fast safety polling
+          // (sensor replies ~12-18 lines, several per second, plus SetMotor
+          // echoes) blocked the loop for ~1 s. Skip the per-line log for these.
+          bool quiet = command == "GetLDSScan" || command == "GetAnalogSensors" ||
+                       command == "GetDigitalSensors" || command == "GetMotors" ||
+                       command.rfind("SetMotor", 0) == 0;
+          if (!quiet) for (auto &line : lines) {
             std::vector<uint8_t> v(line.begin(), line.end());
             UARTDebug::log_string(direction, v);
             //ESP_LOGI("uart_parser", "LINE: %s", line.c_str());

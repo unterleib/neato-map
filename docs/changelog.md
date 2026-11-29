@@ -60,3 +60,4 @@
 - Add-on 0.1.9: dropped deprecated `build.yaml` (Supervisor warning "build.yaml
   is deprecated, move build parameters into the Dockerfile"); base image now
   `FROM ghcr.io/home-assistant/base:3.21` in the Dockerfile.
+- Second robot's new entities renamed in the HA registry to short IDs and Title Case names (e.g. `sensor.<robot>_lidar_front` "LiDAR Front", `switch.<robot>_map_stream` "Map Stream"); the ESPHome names stay unchanged so unique IDs do not change.

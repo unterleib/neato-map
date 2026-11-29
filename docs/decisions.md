@@ -30,3 +30,5 @@ the motors and test mode ends a clean), (3) own drive commands in test mode.
 Chosen: (3), manual first (button pad, short steps, idle timeout), because
 automatic driving would need our own cliff/bumper handling. Automatic
 exploration is a later, separately tested step.
+| 2026-11-29 | Guard checks run inside the UART reply parser on the ESP | The stop goes out the moment a bad value arrives, with no HA or Wi-Fi in the loop |
+| 2026-11-29 | Cliff threshold 40 mm | Floor/carpet/dark floor read 0, a table edge 140 mm: large margin both ways |

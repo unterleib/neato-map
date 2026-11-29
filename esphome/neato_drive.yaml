@@ -129,6 +129,9 @@ globals:
   - {id: joy_steer,    type: float,    restore_value: 'no', initial_value: '0'}
   - {id: joy_last_ms,  type: uint32_t, restore_value: 'no', initial_value: '0'}
   - {id: joy_moving,   type: bool,     restore_value: 'no', initial_value: 'false'}
+  # Set by the optional safety guard (neato_guard.yaml). While true the stick
+  # is ignored; it clears once the stick is back in the centre.
+  - {id: drive_hold,   type: bool,     restore_value: 'no', initial_value: 'false'}
 
 number:
   - platform: template
@@ -167,6 +170,13 @@ interval:
     then:
       - lambda: |-
           const float dead = ${joy_deadzone};
+          if (id(drive_hold)) {
+            bool centred = fabsf(id(joy_throttle)) <= dead && fabsf(id(joy_steer)) <= dead;
+            bool stale = (millis() - id(joy_last_ms)) >= ${joy_deadman_ms};
+            if (centred || stale) id(drive_hold) = false;
+            id(joy_moving) = false;
+            return;
+          }
           bool fresh  = (millis() - id(joy_last_ms)) < ${joy_deadman_ms};
           bool active = id(drive_mode).state && fresh &&
                         (fabsf(id(joy_throttle)) > dead || fabsf(id(joy_steer)) > dead);

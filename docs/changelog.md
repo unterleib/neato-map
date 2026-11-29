@@ -1,5 +1,14 @@
 # Project log
 
+## 2026-11-29 (safety guard, stage 1)
+- New optional package `esphome/neato_guard.yaml` + `docs/safety-guard.md`:
+  in drive mode the ESP polls cliff/wheel-drop/bumpers every 120 ms and stops
+  the wheels itself (cliff >= 40 mm or bumper: stop + back up 100 mm; wheel
+  drop: stop). 3 trips in 10 s turn drive mode off. Not yet tested on a robot.
+- `neato_drive.yaml`: new global `drive_hold`; the joystick ignores input
+  while it is set and clears it once the stick is centred. No change without
+  the guard.
+
 ## 2026-11-29 (live safety sensors)
 - H1 result with the live card: drop sensors 0 mm on the surface, ~140 mm
   over a table edge, ~182 mm lifted (wheel drop on). Bumpers on when pressed.

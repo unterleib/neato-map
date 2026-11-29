@@ -1,0 +1,106 @@
+# neato-map ESPHome package (optional): safety reflexes for drive mode.
+#
+# While drive mode is on, the ESP polls the robot's own cliff (drop),
+# wheel-drop and bumper sensors several times per second and stops the wheels
+# itself, without Home Assistant or Wi-Fi:
+#   cliff  (DropSensorLeft/Right >= guard_cliff_mm) -> stop, back up
+#   bumper (any front/side bit)                     -> stop, back up
+#   wheel drop (robot lifted / wheel over an edge)  -> stop, no backing up
+# After a trip the joystick is ignored until it is back in the centre.
+# Three trips within guard_trip_window_ms switch drive mode off.
+#
+# Needs (include in this order): fang_gen2.yaml, neato_map.yaml,
+# neato_drive.yaml, neato_sensors.yaml, neato_guard.yaml.
+# Measured values behind the threshold: docs/sensor-fields-gen2.md.
+# Set joy_max_speed to 100 in the device YAML while using the guard.
+
+substitutions:
+  guard_cliff_mm: "40"          # drop sensor value that counts as a cliff
+  guard_poll: 120ms             # one sensor request per tick (A, D, A, A, D, ...)
+  guard_backup_mm: "100"        # how far to back up after a cliff or bump
+  guard_backup_speed: "80"      # mm/s
+  guard_trip_window_ms: "10000"
+
+globals:
+  - {id: guard_tick,       type: int,      restore_value: 'no', initial_value: '0'}
+  - {id: guard_trips,      type: int,      restore_value: 'no', initial_value: '0'}
+  - {id: guard_first_trip, type: uint32_t, restore_value: 'no', initial_value: '0'}
+  - {id: guard_backup,     type: bool,     restore_value: 'no', initial_value: 'false'}
+
+# No id on purpose: merges into fang's uart_bus. Runs after the sensor parser
+# in neato_sensors.yaml, so the sensor states are fresh here.
+uart:
+  debug:
+    sequence:
+      - lambda: |-
+          if (!id(drive_mode).state || id(guard_stop).is_running()) return;
+          if (bytes.size() < 20) return;
+          bool analog  = memcmp(bytes.data(), "GetAnalogSensors", 16) == 0;
+          bool digital = bytes.size() >= 17 && memcmp(bytes.data(), "GetDigitalSensors", 17) == 0;
+          if (!analog && !digital) return;
+          const char *why = nullptr;
+          bool backup = true;
+          if (analog) {
+            float l = id(drop_left).state, r = id(drop_right).state;
+            if ((!isnan(l) && l >= ${guard_cliff_mm}) || (!isnan(r) && r >= ${guard_cliff_mm}))
+              why = "cliff";
+          } else {
+            if (id(wheel_drop_left).state || id(wheel_drop_right).state) {
+              why = "wheel drop"; backup = false;
+            } else if (id(bump_left_front).state || id(bump_right_front).state ||
+                       id(bump_left_side).state || id(bump_right_side).state) {
+              why = "bumper";
+            }
+          }
+          if (why == nullptr) return;
+          // Stop first, before anything else.
+          id(uart_bus).write_str("SetMotor LWheelDisable RWheelDisable\n");
+          id(drive_hold) = true;
+          id(guard_backup) = backup;
+          id(guard_reason).publish_state(why);
+          ESP_LOGW("guard", "trip: %s", why);
+          uint32_t now = millis();
+          if (id(guard_trips) == 0 || now - id(guard_first_trip) > ${guard_trip_window_ms}) {
+            id(guard_trips) = 0;
+            id(guard_first_trip) = now;
+          }
+          id(guard_trips)++;
+          id(guard_stop).execute();
+
+script:
+  - id: guard_stop
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: 'return id(guard_trips) >= 3;'
+          then:
+            - lambda: 'id(guard_reason).publish_state("3 trips: drive mode off");'
+            - switch.turn_off: drive_mode
+          else:
+            - if:
+                condition:
+                  lambda: 'return id(guard_backup);'
+                then:
+                  - delay: 200ms
+                  - uart.write: {id: uart_bus, data: "SetMotor LWheelEnable RWheelEnable\n"}
+                  - delay: 100ms
+                  - uart.write: {id: uart_bus, data: "SetMotor LWheelDist -${guard_backup_mm} RWheelDist -${guard_backup_mm} Speed ${guard_backup_speed}\n"}
+                  - delay: 1800ms
+                  - uart.write: {id: uart_bus, data: "SetMotor LWheelDisable RWheelDisable\n"}
+            - delay: 300ms
+
+interval:
+  - interval: ${guard_poll}
+    then:
+      - lambda: |-
+          if (!id(drive_mode).state) { id(guard_trips) = 0; return; }
+          // 2 of 3 requests are analog (cliff), 1 of 3 digital (wheels, bumpers)
+          id(guard_tick) = (id(guard_tick) + 1) % 3;
+          id(uart_bus).write_str(id(guard_tick) == 2 ? "GetDigitalSensors\n"
+                                                     : "GetAnalogSensors\n");
+
+text_sensor:
+  - platform: template
+    id: guard_reason
+    name: "guard_last_trip_${name}"

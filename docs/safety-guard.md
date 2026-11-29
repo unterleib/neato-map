@@ -39,7 +39,7 @@ at 100 mm/s the robot moves ~25 mm between two cliff readings.
 - Keep speed at 100 mm/s.
 - The guard only acts in drive mode. During a normal clean the robot's own
   firmware protects itself.
-- Not yet tested on the robot: tests H2/H3 (on blocks) come first.
+- Tested on a table: v2 fell once (stale readings). v3 needs H2-H4 on blocks again before H5.
 
 ## Tests (by hand, robot on blocks so the wheels spin freely)
 | ID | Do | Pass |
@@ -55,3 +55,11 @@ at 100 mm/s the robot moves ~25 mm between two cliff readings.
   Likely causes: requests queued faster than the robot answered, LiDAR scans
   blocking the line, and possibly Logger at DEBUG. v2: request/answer pacing,
   stop-and-scan, joystick sends `LWheelEnable` only when starting.
+- v2 + fang quiet-logging fix, table test (2026-11-29): no more `uart took a
+  long time`. Pickup tripped "wheel drop" at once; at the edge it tripped
+  "cliff" (141 mm) and backed up. But driving straight at the edge again at
+  ~85 mm/s, there was no cliff reading for ~1.8 s (sensor answers stuck behind
+  other serial traffic) while the last move asked for ~250 mm. The trip came
+  with both sensors already at 141 mm and she fell (caught by hand).
+  v3: short moves (speed x 0.4 s) and no new move without a fresh cliff
+  reading showing floor, so a stalled line stops her within a few cm.

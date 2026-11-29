@@ -33,3 +33,4 @@ exploration is a later, separately tested step.
 | 2026-11-29 | Guard checks run inside the UART reply parser on the ESP | The stop goes out the moment a bad value arrives, with no HA or Wi-Fi in the loop |
 | 2026-11-29 | Cliff threshold 40 mm | Floor/carpet/dark floor read 0, a table edge 140 mm: large margin both ways |
 | 2026-11-29 | No per-line UART logging for sensor replies and SetMotor | `log_string()` waits 10 ms per line; at safety polling rates that blocked the ESP ~1 s |
+| 2026-11-29 | Joystick moves only 0.4 s ahead and only with a fresh cliff reading (< 300 ms) | A stalled serial line must stop the robot, not let a long move run on blind |

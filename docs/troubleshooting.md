@@ -131,3 +131,11 @@ as for GetLDSScan earlier). Also seen: the robot runs commands strictly in
 order, so moves already queued run before a stop; the joystick now sends
 fewer commands.
 
+## Robot drove over the edge with guard v2 (2026-11-29)
+Log: the guard itself worked (pickup -> wheel drop, edge -> cliff + back-up),
+but on one straight run there were no `GetAnalogSensors` answers for ~1.8 s.
+The joystick kept sending moves of ~250-300 mm each, so the robot kept going
+without any cliff check and the first reading after the gap was already over
+the edge. Lesson: a reflex is only as fast as its slowest reading, so motion
+must depend on fresh readings. Fix in v3: moves only reach 0.4 s ahead, and no
+move is sent unless the last cliff reading showing floor is < 300 ms old.

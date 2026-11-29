@@ -1,5 +1,16 @@
 # Project log
 
+## 2026-11-29 (safety guard v3)
+- Floor-edge test with v2: the robot still drove over a table edge. No ESP
+  stall any more, but the serial line went ~1.8 s without a cliff reading while
+  each joystick move asked for 300 mm, so she drove on blind.
+- `neato_drive.yaml`: moves are now short (`joy_lead_ms` 400: distance = speed
+  x 0.4 s, e.g. 40 mm at 100 mm/s, replaces `joy_refresh_mm`). With the guard,
+  no new move is sent unless a cliff reading showing floor is < 300 ms old
+  (`joy_sensor_max_age_ms`); otherwise the wheels stop.
+- `neato_guard.yaml`: resend timeout 800 ms (was 300) so requests don't pile
+  up; feeds the freshness gate.
+
 ## 2026-11-29 (safety guard v2)
 - Root cause of the delay: fang's per-line `log_string()` (10 ms pause per
   line) on every sensor reply blocked the ESP loop ~1 s (`uart took a long

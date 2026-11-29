@@ -36,7 +36,8 @@ e.g. to build a clean map. Include it in the device YAML **after**
 |---|---|---|
 | `joy_max_speed` | 200 | mm/s at full throttle |
 | `joy_turn_gain` | 0.7 | steer strength (0..1) |
-| `joy_refresh_mm` | 300 | distance resent each tick |
+| `joy_lead_ms` | 400 | each move only reaches speed × this far ahead, so she stops by herself soon after commands stop |
+| `joy_sensor_max_age_ms` | 300 | with the guard: no new move unless a cliff reading showing floor is this fresh |
 | `joy_tick` | 150ms | update rate (~7 Hz) |
 | `joy_deadman_ms` | 600 | stop if no fresh input |
 | `joy_deadzone` | 0.08 | ignore centre wobble |

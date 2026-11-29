@@ -9,6 +9,9 @@
 #   bumper (any front/side bit)                     -> stop, back up
 #   wheel drop (robot lifted / wheel over an edge)  -> stop, no backing up
 # After a trip the joystick is ignored until it is back in the centre.
+# Moves are short (neato_drive joy_lead_ms) and a new move is only sent while
+# the last cliff reading showing floor is fresh (joy_sensor_max_age_ms). If the
+# serial line stalls, she stops after a few cm instead of driving on blind.
 # Three trips within guard_trip_window_ms switch drive mode off.
 #
 # Needs (include in this order): fang_gen2.yaml, neato_map.yaml,
@@ -19,7 +22,7 @@
 substitutions:
   guard_cliff_mm: "40"          # drop sensor value that counts as a cliff
   guard_tick: 20ms              # how often the guard checks if it may send the next request
-  guard_reply_timeout_ms: "300" # resend if no answer within this
+  guard_reply_timeout_ms: "800" # resend if no answer within this (not sooner: avoids piling up requests)
   guard_backup_mm: "100"        # how far to back up after a cliff or bump
   guard_backup_speed: "80"      # mm/s
   guard_trip_window_ms: "10000"
@@ -50,6 +53,8 @@ uart:
             float l = id(drop_left).state, r = id(drop_right).state;
             if ((!isnan(l) && l >= ${guard_cliff_mm}) || (!isnan(r) && r >= ${guard_cliff_mm}))
               why = "cliff";
+            else if (!isnan(l) && !isnan(r))
+              id(drive_ok_ms) = millis();     // floor seen: the joystick may send the next move
           } else {
             if (id(wheel_drop_left).state || id(wheel_drop_right).state) {
               why = "wheel drop"; backup = false;
@@ -100,6 +105,7 @@ interval:
   - interval: ${guard_tick}
     then:
       - lambda: |-
+          id(drive_gated) = true;   // joystick moves need fresh cliff readings
           if (!id(drive_mode).state) { id(guard_trips) = 0; id(guard_waiting) = false; return; }
           // Stop-and-scan: no LiDAR scans while the wheels turn.
           bool moving = id(joy_moving) || id(guard_stop).is_running();

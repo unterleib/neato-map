@@ -140,6 +140,7 @@ number:
     step: 1
     mode: slider
     restore_value: false
+    initial_value: 0
     on_value:
       then:
         - lambda: |-
@@ -154,6 +155,7 @@ number:
     step: 1
     mode: slider
     restore_value: false
+    initial_value: 0
     on_value:
       then:
         - lambda: |-

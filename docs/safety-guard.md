@@ -63,3 +63,7 @@ at 100 mm/s the robot moves ~25 mm between two cliff readings.
   with both sensors already at 141 mm and she fell (caught by hand).
   v3: short moves (speed x 0.4 s) and no new move without a fresh cliff
   reading showing floor, so a stalled line stops her within a few cm.
+- v3, table test (2026-11-29): drove at the edge, guard tripped "cliff"
+  (140 mm), backed up 100 mm, no fall. Downside: stop-and-go driving, caused by
+  LiDAR scans starting at every short stop (see troubleshooting). v3.1: scans
+  only after 1.5 s without stick input.

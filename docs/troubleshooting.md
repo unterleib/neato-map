@@ -139,3 +139,10 @@ without any cliff check and the first reading after the gap was already over
 the edge. Lesson: a reflex is only as fast as its slowest reading, so motion
 must depend on fresh readings. Fix in v3: moves only reach 0.4 s ahead, and no
 move is sent unless the last cliff reading showing floor is < 300 ms old.
+
+## Stop-and-go driving with guard v3 (2026-11-29)
+Safe, but the robot moved a bit, stopped, waited, moved again. Log: the
+`lidar_scan_always` switch flipped on and off every second and `GetLDSScan`
+ran between the moves. Each tiny stop counted as "standing still", a scan
+started, the cliff readings paused for its ~0.5-1 s, and the freshness gate
+held the next move back. Fix (v3.1): scans only after 1.5 s with no stick input.

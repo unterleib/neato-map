@@ -1,5 +1,13 @@
 # Project log
 
+## 2026-11-29 (safety guard v3.1)
+- v3 table test passed: the robot stopped at the edge (cliff 140 mm) and backed
+  up; no fall. But driving stuttered (move, stop, wait). Cause: every short
+  stop switched LiDAR scans back on; a scan blocks the serial line, the cliff
+  readings pause, the freshness gate stops her, which counts as stopped again.
+- `neato_guard.yaml`: scans only after `guard_scan_idle_ms` (1500 ms) without
+  any stick input, not on every stop.
+
 ## 2026-11-29 (safety guard v3)
 - Floor-edge test with v2: the robot still drove over a table edge. No ESP
   stall any more, but the serial line went ~1.8 s without a cliff reading while

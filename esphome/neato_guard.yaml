@@ -3,8 +3,8 @@
 # While drive mode is on, the ESP polls the robot's own cliff (drop),
 # wheel-drop and bumper sensors back to back (next request as soon as the
 # answer arrives) and stops the wheels itself, without Home Assistant or Wi-Fi.
-# While the robot moves, LiDAR scans pause (a scan blocks the serial line for
-# ~0.5 s); they run again while it stands still.
+# While the stick is used, LiDAR scans pause (a scan blocks the serial line for
+# ~0.5 s); they run again after guard_scan_idle_ms without stick input.
 #   cliff  (DropSensorLeft/Right >= guard_cliff_mm) -> stop, back up
 #   bumper (any front/side bit)                     -> stop, back up
 #   wheel drop (robot lifted / wheel over an edge)  -> stop, no backing up
@@ -26,6 +26,7 @@ substitutions:
   guard_backup_mm: "100"        # how far to back up after a cliff or bump
   guard_backup_speed: "80"      # mm/s
   guard_trip_window_ms: "10000"
+  guard_scan_idle_ms: "1500"    # LiDAR scans only after this long without stick input
 
 globals:
   - {id: guard_tick_n,     type: int,      restore_value: 'no', initial_value: '0'}
@@ -34,6 +35,7 @@ globals:
   - {id: guard_backup,     type: bool,     restore_value: 'no', initial_value: 'false'}
   - {id: guard_waiting,    type: bool,     restore_value: 'no', initial_value: 'false'}
   - {id: guard_sent_ms,    type: uint32_t, restore_value: 'no', initial_value: '0'}
+  - {id: guard_busy_ms,    type: uint32_t, restore_value: 'no', initial_value: '0'}
 
 # No id on purpose: merges into fang's uart_bus. Runs after the sensor parser
 # in neato_sensors.yaml, so the sensor states are fresh here.
@@ -107,11 +109,18 @@ interval:
       - lambda: |-
           id(drive_gated) = true;   // joystick moves need fresh cliff readings
           if (!id(drive_mode).state) { id(guard_trips) = 0; id(guard_waiting) = false; return; }
-          // Stop-and-scan: no LiDAR scans while the wheels turn.
-          bool moving = id(joy_moving) || id(guard_stop).is_running();
-          if (moving && id(lidar_force).state) id(lidar_force).turn_off();
-          if (!moving && !id(lidar_force).state) id(lidar_force).turn_on();
+          // Stop-and-scan: no LiDAR scans while the stick is used. A scan
+          // blocks the serial line, so cliff readings pause and the joystick
+          // gate would stop her: scan only after ${guard_scan_idle_ms} ms of
+          // no stick input (not on every short gate stop, which made her stutter).
           uint32_t now = millis();
+          const float dead = ${joy_deadzone};
+          bool stick = (now - id(joy_last_ms)) < ${joy_deadman_ms} &&
+                       (fabsf(id(joy_throttle)) > dead || fabsf(id(joy_steer)) > dead);
+          if (stick || id(joy_moving) || id(guard_stop).is_running()) id(guard_busy_ms) = now;
+          bool idle = (now - id(guard_busy_ms)) >= ${guard_scan_idle_ms};
+          if (!idle && id(lidar_force).state) id(lidar_force).turn_off();
+          if (idle && !id(lidar_force).state) id(lidar_force).turn_on();
           if (id(guard_waiting) && now - id(guard_sent_ms) < ${guard_reply_timeout_ms}) return;
           // 2 of 3 requests are analog (cliff), 1 of 3 digital (wheels, bumpers)
           id(guard_tick_n) = (id(guard_tick_n) + 1) % 3;

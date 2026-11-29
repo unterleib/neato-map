@@ -1,7 +1,7 @@
 # Project log
 
 ## 2026-11-29 (exploration mode design)
-- First H1 attempt: robot driven off a table in drive mode and fell (no cliff
+- First H1 attempt: robot driven over a table edge in drive mode, caught by hand (no cliff
   stop in TestMode, as expected). Drop sensors read 0 mm in TestMode. See
   troubleshooting. H1 must be done by hand with drive mode off.
 - New `docs/exploration-design.md`: design only, nothing built or flashed.

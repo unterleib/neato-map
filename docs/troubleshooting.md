@@ -91,7 +91,9 @@ next run from the dock. From 0.1.8 on restarts keep the pose.
 
 ## Robot drove off a table edge in drive mode (2026-11-29)
 Test H1 (cliff values at a table edge) was done with the joystick in drive
-mode, and the robot drove over the edge and fell. Expected: in TestMode the
+mode; the robot drove over the edge without stopping and was caught by hand.
+The drop sensors are not streamed: a value only exists when
+`GetAnalogSensors` is sent at that moment, and only one was sent (later). Expected: in TestMode the
 stock firmware does **not** stop for cliffs, and `neato_drive.yaml` has no
 cliff check yet. Rule: until the ESP reflexes exist (exploration design,
 stage 1), never drive on a raised surface; for H1 keep drive mode **off** and

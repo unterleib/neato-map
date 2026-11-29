@@ -112,4 +112,7 @@ during a normal clean raised robot error 239 ("Please put me down on the
 floor"), so the firmware itself does detect a pickup. `GetDigitalSensors`
 showed the bumper bit working, wheel-drop bits 0 at that moment. Next: watch
 the live entities from `neato_sensors.yaml` while holding the robot.
+Solved with the live entities: the drop sensors work. Over the edge they read
+~140 mm, lifted ~182 mm, on the surface 0 mm (see `sensor-fields-gen2.md`).
+The earlier 0 readings were taken with the sensor windows still over the table.
 

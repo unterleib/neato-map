@@ -62,3 +62,17 @@ for safety reactions.
   `DropSensor*` are all cheap triggers already on the robot — the planned
   VL53L0X is a nice-to-have, not required.
 - No-go zones: magnetic strips are readable (`MagSensor*`).
+
+## DropSensor values measured (2026-11-29, live entities, test H1)
+| Position | DropSensorLeft / Right | Wheel drop | Bumpers |
+|---|---|---|---|
+| Flat on table / floor | 0 / 0 mm | off | off |
+| Front over a table edge | 140 / 141 mm | off | off |
+| Lifted completely | 183 / 182 mm | both on | off |
+| Bumper pressed by hand | 0 / 0 mm | off | both front on |
+
+`DropSensor*` is the extra distance below the sensor: 0 = floor right there,
+a drop gives a large value. Works in TestMode. Earlier serial samples were all
+0 because the sensor windows were not yet over the edge. Cliff threshold for
+the exploration design: ≥ 40 mm (to be checked on rugs and dark floors).
+

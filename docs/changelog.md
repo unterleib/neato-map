@@ -57,3 +57,6 @@
   next scan as "new run, pose = dock", so the dock marker ended up where the
   robot stood, not at the dock. Lesson: do not restart/update the add-on while
   a robot is driving (before 0.1.8); maps made across restarts need a clear.
+- Add-on 0.1.9: dropped deprecated `build.yaml` (Supervisor warning "build.yaml
+  is deprecated, move build parameters into the Dockerfile"); base image now
+  `FROM ghcr.io/home-assistant/base:3.21` in the Dockerfile.

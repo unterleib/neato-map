@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.9
+- Removed the deprecated `build.yaml`; the base image
+  (`ghcr.io/home-assistant/base:3.21`, multi-arch) is now set in the Dockerfile.
+  No functional change.
+
 ## 0.1.8
 - Fix: an add-on restart (or update) during a run moved the map origin to
   wherever the robot happened to be. The pose, path and last-scan time are now

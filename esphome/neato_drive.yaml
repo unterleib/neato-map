@@ -18,6 +18,13 @@ substitutions:
   drive_step_mm: "150"         # distance of one forward/back press
   turn_step_mm: "63"           # wheel travel per turn press = about 30 degrees
   drive_idle_timeout: 120s
+  # --- Analog joystick (hold-to-move) ---
+  joy_max_speed: "200"         # mm/s at full throttle (cap; raise carefully)
+  joy_turn_gain: "0.7"         # how hard steer differentials the wheels (0..1)
+  joy_refresh_mm: "300"        # target distance resent each tick (keeps her rolling)
+  joy_tick: 150ms              # how often the stick position is turned into a move
+  joy_deadman_ms: "600"        # stop if no fresh stick update within this (ms)
+  joy_deadzone: "0.08"         # ignore tiny stick wobble around centre
 
 script:
   # Restarts on every press; when it runs out, drive mode is switched off.
@@ -97,3 +104,89 @@ button:
     on_press:
       # Stop is always allowed, also when drive mode is off.
       - uart.write: {id: uart_bus, data: "SetMotor LWheelDisable RWheelDisable\n"}
+
+# ---------------------------------------------------------------------------
+# Analog joystick engine (hold-to-move, two-axis mixing).
+#
+# The HA joystick card writes two numbers, each -100..100:
+#   number.drive_throttle_<robot>  forward (+) / back (-)
+#   number.drive_steer_<robot>     right (+)  / left (-)
+# They are MIXED every ${joy_tick} into differential wheel moves:
+#   left  = throttle + steer*gain
+#   right = throttle - steer*gain
+# so partial throttle + partial steer gives a smooth arc (forward-and-right,
+# etc.), and full steer with no throttle spins in place.
+#
+# SAFETY / deadman: each tick only moves her if drive_mode is ON and the stick
+# was updated within ${joy_deadman_ms}. When you lift your finger the card
+# stops updating (or sends centre), so she coasts to a stop within one tick +
+# the deadman window. Nothing here replaces her bump/cliff sensors; stay next
+# to her and keep away from stairs. drive_mode still auto-offs after idle.
+# ---------------------------------------------------------------------------
+
+globals:
+  - {id: joy_throttle, type: float,    restore_value: 'no', initial_value: '0'}
+  - {id: joy_steer,    type: float,    restore_value: 'no', initial_value: '0'}
+  - {id: joy_last_ms,  type: uint32_t, restore_value: 'no', initial_value: '0'}
+  - {id: joy_moving,   type: bool,     restore_value: 'no', initial_value: 'false'}
+
+number:
+  - platform: template
+    id: drive_throttle
+    name: "drive_throttle_${name}"
+    optimistic: true
+    min_value: -100
+    max_value: 100
+    step: 1
+    mode: slider
+    restore_value: false
+    on_value:
+      then:
+        - lambda: |-
+            id(joy_throttle) = x / 100.0f;
+            id(joy_last_ms) = millis();
+  - platform: template
+    id: drive_steer
+    name: "drive_steer_${name}"
+    optimistic: true
+    min_value: -100
+    max_value: 100
+    step: 1
+    mode: slider
+    restore_value: false
+    on_value:
+      then:
+        - lambda: |-
+            id(joy_steer) = x / 100.0f;
+            id(joy_last_ms) = millis();
+
+interval:
+  - interval: ${joy_tick}
+    then:
+      - lambda: |-
+          const float dead = ${joy_deadzone};
+          bool fresh  = (millis() - id(joy_last_ms)) < ${joy_deadman_ms};
+          bool active = id(drive_mode).state && fresh &&
+                        (fabsf(id(joy_throttle)) > dead || fabsf(id(joy_steer)) > dead);
+          if (active) {
+            float t = id(joy_throttle);
+            float s = id(joy_steer) * ${joy_turn_gain};
+            float lw = t + s;
+            float rw = t - s;
+            float m = fmaxf(fmaxf(fabsf(lw), fabsf(rw)), 1.0f);
+            lw /= m; rw /= m;                               // normalise to -1..1
+            int ld  = (int) lroundf(lw * ${joy_refresh_mm});
+            int rd  = (int) lroundf(rw * ${joy_refresh_mm});
+            int spd = (int) lroundf(fmaxf(fabsf(lw), fabsf(rw)) * ${joy_max_speed});
+            if (spd < 20) spd = 20;
+            char buf[96];
+            snprintf(buf, sizeof(buf),
+                     "SetMotor LWheelDist %d RWheelDist %d Speed %d\n", ld, rd, spd);
+            id(uart_bus).write_str("SetMotor LWheelEnable RWheelEnable\n");
+            id(uart_bus).write_str(buf);
+            id(joy_moving) = true;
+            id(drive_idle_timer).execute();
+          } else if (id(joy_moving)) {
+            id(uart_bus).write_str("SetMotor LWheelDisable RWheelDisable\n");
+            id(joy_moving) = false;
+          }

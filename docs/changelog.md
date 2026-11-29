@@ -1,6 +1,9 @@
 # Project log
 
 ## 2026-11-29 (firmware research)
+- Added analog hold-to-move joystick to esphome/neato_drive.yaml: two numbers
+  (drive_throttle/drive_steer) mixed to differential wheel moves with a
+  deadman watchdog. Docs: docs/manual-drive.md. Needs an ESP reflash to use.
 - Captured live GetDigitalSensors/GetMotors/GetAnalogSensors field lists ->
   docs/sensor-fields-gen2.md. Bumpers are digital bits; wheel encoders
   (PositionInMM) give odometry; MagSensor* reads magnetic boundary strips;

@@ -10,6 +10,7 @@
 | 2026-11-28 | Ship a patched copy of fang `gen2.yaml` | fang logs each reply line with a 10 ms pause; a scan froze the ESP ~4 s. Drop the copy once fixed upstream |
 | 2026-11-28 | No software no-go zones | gen2 firmware can't replan around zones; only stop/home is possible over serial. Magnetic boundary strips are the reliable option |
 | 2026-11-28 | Repo made public | Private add-on repos need a token in the add-on store URL and in ESPHome; fine-grained tokens kept failing (403). The repo holds no private data |
+| 2026-11-29 | README illustration is a hand-written SVG in `docs/images/` | Free, tiny, diffable, editable by hand; own background so it works in GitHub light and dark mode; the map in it is invented, no real floor plan |
 | 2026-11-29 | Firmware research is read-only over the serial shell; no dumping, flashing or calibration commands | A bricked robot can't be replaced (Neato is gone); proprietary images can't go in a public repo |
 
 ## Live map update speed (2026-11-29)

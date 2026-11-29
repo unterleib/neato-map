@@ -1,5 +1,14 @@
 # Project log
 
+## 2026-11-29 (README illustration)
+- Added `docs/images/neato-map-overview.svg`, a hand-drawn SVG overview shown
+  at the top of the README: robot LiDAR, ESP32-C3 on UART, UDP to the add-on,
+  live map with the cleaned path and the drive joystick. Plain SVG, no AI
+  image service; edit it in any text or vector editor. It has its own dark
+  background, so it reads on GitHub light and dark themes. The map is made up
+  (not a real floor plan).
+- Removed a robot name that had slipped into `docs/firmware-research.md`.
+
 ## 2026-11-29 (firmware research)
 - Added dashboard/neato-joystick-card.js: a self-contained Lovelace analog
   thumb-stick that drives the joystick numbers with a release-to-stop deadman,

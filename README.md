@@ -5,6 +5,8 @@
 > notice, and there is no support or roadmap promise. Use it at your own risk,
 > and feel free to look around or borrow ideas.
 
+![neato-map overview: the robot's LiDAR scans go from an ESP32-C3 over Wi-Fi to a Home Assistant add-on that draws the floor map; a joystick drives the robot](docs/images/neato-map-overview.svg)
+
 Home Assistant add-on plus ESPHome package that turns the built-in LiDAR of a
 Neato Botvac Connected (gen2) running the fang / neato-brainslug ESPHome
 firmware into a floor map.

@@ -66,3 +66,7 @@
   Observed delay before: ~5 s save interval + ~10 s camera polling in the
   dashboard. Scan interval on the ESP (1.5 s) not changed yet; lowering it is a
   separate hardware-risk test.
+- ESPHome package `esphome/neato_drive.yaml` (optional): manual drive pad for
+  mapping without vacuuming. Config validated with `esphome config`; NOT yet
+  tested on a robot. First test must be short steps with a person standing next
+  to the robot.

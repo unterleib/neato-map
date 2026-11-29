@@ -12,6 +12,8 @@ firmware into a floor map.
 - `neato_map/` – the add-on (Python, numpy, Pillow). See `neato_map/DOCS.md`.
 - `esphome/neato_map.yaml` – ESPHome package: LiDAR sector sensors and raw
   scans over UDP to the add-on.
+- `esphome/neato_drive.yaml` – optional ESPHome package: a manual drive pad
+  (drive mode switch plus short-step buttons) for mapping without vacuuming.
 - `esphome/fang_gen2.yaml` – copy of fang's `config/comp/gen2.yaml` with one
   change: no per-line logging of LiDAR scans (that froze the ESP ~4 s per scan).
 - `docs/` – setup from scratch, how it works, decisions, troubleshooting, log.

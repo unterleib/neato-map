@@ -1,0 +1,99 @@
+# neato-map ESPHome package (optional): manual drive pad.
+#
+# Adds a "drive mode" switch and short-step buttons (forward, back, turn left,
+# turn right, stop) so the robot can be driven around by hand with the vacuum
+# and brush OFF while the map add-on records the LiDAR scans.
+#
+# Needs esphome/neato_map.yaml in the same device (ids lidar_enabled,
+# lidar_force, uart_bus). Include it after neato_map.yaml.
+#
+# SAFETY: in drive mode the robot's own cleaning logic is off. Her bumper and
+# cliff protection are NOT replaced by anything here. Stand next to her, keep
+# steps short, keep her away from stairs. Drive mode switches itself off after
+# `drive_idle_timeout` without any button press.
+
+substitutions:
+  drive_speed: "120"           # mm/s for straight moves
+  turn_speed: "60"             # mm/s wheel speed for turns
+  drive_step_mm: "150"         # distance of one forward/back press
+  turn_step_mm: "63"           # wheel travel per turn press = about 30 degrees
+  drive_idle_timeout: 120s
+
+script:
+  # Restarts on every press; when it runs out, drive mode is switched off.
+  - id: drive_idle_timer
+    mode: restart
+    then:
+      - delay: ${drive_idle_timeout}
+      - switch.turn_off: drive_mode
+
+switch:
+  - platform: template
+    id: drive_mode
+    name: "drive_mode_${name}"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - uart.write: {id: uart_bus, data: "TestMode On\n"}
+      - delay: 500ms
+      - uart.write: {id: uart_bus, data: "SetLDSRotation On\n"}
+      - delay: 300ms
+      - uart.write: {id: uart_bus, data: "SetMotor LWheelEnable RWheelEnable\n"}
+      - switch.turn_on: lidar_enabled
+      - switch.turn_on: lidar_force
+      - script.execute: drive_idle_timer
+    turn_off_action:
+      - script.stop: drive_idle_timer
+      - uart.write: {id: uart_bus, data: "SetMotor LWheelDisable RWheelDisable\n"}
+      - delay: 300ms
+      - switch.turn_off: lidar_force
+      - uart.write: {id: uart_bus, data: "SetLDSRotation Off\n"}
+      - delay: 300ms
+      - uart.write: {id: uart_bus, data: "TestMode Off\n"}
+
+button:
+  - platform: template
+    name: "drive_forward_${name}"
+    on_press:
+      - if:
+          condition: {switch.is_on: drive_mode}
+          then:
+            - uart.write: {id: uart_bus, data: "SetMotor LWheelEnable RWheelEnable\n"}
+            - delay: 100ms
+            - uart.write: {id: uart_bus, data: "SetMotor LWheelDist ${drive_step_mm} RWheelDist ${drive_step_mm} Speed ${drive_speed}\n"}
+            - script.execute: drive_idle_timer
+  - platform: template
+    name: "drive_back_${name}"
+    on_press:
+      - if:
+          condition: {switch.is_on: drive_mode}
+          then:
+            - uart.write: {id: uart_bus, data: "SetMotor LWheelEnable RWheelEnable\n"}
+            - delay: 100ms
+            - uart.write: {id: uart_bus, data: "SetMotor LWheelDist -${drive_step_mm} RWheelDist -${drive_step_mm} Speed ${drive_speed}\n"}
+            - script.execute: drive_idle_timer
+  - platform: template
+    name: "drive_turn_left_${name}"
+    on_press:
+      - if:
+          condition: {switch.is_on: drive_mode}
+          then:
+            - uart.write: {id: uart_bus, data: "SetMotor LWheelEnable RWheelEnable\n"}
+            - delay: 100ms
+            - uart.write: {id: uart_bus, data: "SetMotor LWheelDist -${turn_step_mm} RWheelDist ${turn_step_mm} Speed ${turn_speed}\n"}
+            - script.execute: drive_idle_timer
+  - platform: template
+    name: "drive_turn_right_${name}"
+    on_press:
+      - if:
+          condition: {switch.is_on: drive_mode}
+          then:
+            - uart.write: {id: uart_bus, data: "SetMotor LWheelEnable RWheelEnable\n"}
+            - delay: 100ms
+            - uart.write: {id: uart_bus, data: "SetMotor LWheelDist ${turn_step_mm} RWheelDist -${turn_step_mm} Speed ${turn_speed}\n"}
+            - script.execute: drive_idle_timer
+  - platform: template
+    name: "drive_stop_${name}"
+    on_press:
+      # Stop is always allowed, also when drive mode is off.
+      - uart.write: {id: uart_bus, data: "SetMotor LWheelDisable RWheelDisable\n"}

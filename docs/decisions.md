@@ -17,3 +17,11 @@ Home Assistant's ~10 s still-image polling of camera entities. Chosen: write
 every 1 s (cheap: ~40 ms render) and show it through a self-reloading page in
 an iframe card. Not chosen yet: scan interval below 1.5 s on the ESP (more UART
 and Wi-Fi load; to be tested separately).
+
+## Mapping without vacuuming (2026-11-29)
+Options considered: (1) eco mode in a normal run (quieter, vacuum still on),
+(2) normal clean with vacuum disabled (not possible: the clean routine controls
+the motors and test mode ends a clean), (3) own drive commands in test mode.
+Chosen: (3), manual first (button pad, short steps, idle timeout), because
+automatic driving would need our own cliff/bumper handling. Automatic
+exploration is a later, separately tested step.

@@ -46,6 +46,7 @@ packages:
     files:
       - esphome/fang_gen2.yaml
       - esphome/neato_map.yaml
+      - esphome/neato_drive.yaml   # optional: manual drive pad
     refresh: always
 ```
 
@@ -61,3 +62,19 @@ after every boot on purpose (see troubleshooting).
 - Start a clean. The add-on log shows `map saved (N scans, M matched, score …)`.
 - Scores above 0.6 mean scans line up well. Many unmatched scans: see
   troubleshooting.
+
+## Optional: manual drive pad (mapping without vacuuming)
+`esphome/neato_drive.yaml` adds a **drive mode** switch and buttons (forward,
+back, turn left, turn right, stop). Drive mode puts the robot into the Neato
+test mode, spins the LiDAR, and each button press moves her one short step
+(150 mm forward/back, about 30 degrees turn) with vacuum and brush off, while
+the map add-on records the scans. It switches itself off after 120 s without a
+button press.
+
+Safety: in test mode the robot's own cleaning logic is off and nothing in this
+package replaces her bumper/cliff protection. Stay next to the robot, never
+use it near stairs, and use the stop button at any time. Commands used (from
+the fang research notes): `TestMode On`, `SetLDSRotation On`,
+`SetMotor LWheelEnable RWheelEnable`,
+`SetMotor LWheelDist <mm> RWheelDist <mm> Speed <mm/s>`,
+`SetMotor LWheelDisable RWheelDisable`.

@@ -1,6 +1,10 @@
 # Project log
 
 ## 2026-11-29 (firmware research)
+- Captured live GetDigitalSensors/GetMotors/GetAnalogSensors field lists ->
+  docs/sensor-fields-gen2.md. Bumpers are digital bits; wheel encoders
+  (PositionInMM) give odometry; MagSensor* reads magnetic boundary strips;
+  DropSensor* + accelerometer give cliff/pickup detection.
 - Captured the full gen2 serial command set (40 commands) via `Help` at DEBUG;
   saved as `docs/serial-command-set-gen2.md`. Confirmed no `GetRobotPos` on
   gen2; `GetMotors`, `PlaySound`, `Upload` present.

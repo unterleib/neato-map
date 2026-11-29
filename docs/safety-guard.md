@@ -14,8 +14,8 @@ LiDAR scans pause (stop-and-scan), because one scan blocks the serial line for
 
 | Trip | Condition | Reaction |
 |---|---|---|
-| cliff | `DropSensorLeft` or `Right` ≥ `guard_cliff_mm` (40) | stop, back up 100 mm |
-| bumper | any of LFRONT/RFRONT/LSIDE/RSIDE | stop, back up 100 mm |
+| cliff | `DropSensorLeft` or `Right` ≥ `guard_cliff_mm` (40) | stop, back up 100 mm, turn ~45° left |
+| bumper | any of LFRONT/RFRONT/LSIDE/RSIDE | stop, back up 100 mm, turn ~45° left |
 | wheel drop | either wheel extended (lifted / over an edge) | stop only |
 
 - The stop command goes out first, inside the reply parser.

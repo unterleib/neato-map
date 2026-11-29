@@ -35,3 +35,4 @@ exploration is a later, separately tested step.
 | 2026-11-29 | No per-line UART logging for sensor replies and SetMotor | `log_string()` waits 10 ms per line; at safety polling rates that blocked the ESP ~1 s |
 | 2026-11-29 | Joystick moves only 0.4 s ahead and only with a fresh cliff reading (< 300 ms) | A stalled serial line must stop the robot, not let a long move run on blind |
 | 2026-11-29 | In drive mode, LiDAR scans only after 1.5 s without stick input | A scan pauses the cliff readings; scanning at every short stop made driving stutter |
+| 2026-11-29 | Guard recovery: back up 100 mm, then turn ~45 deg left | Owner's request; same order as the stock robot (back first, then turn). Always left for now; turning away from the tripped side can come later |

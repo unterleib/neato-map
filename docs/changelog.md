@@ -1,5 +1,10 @@
 # Project log
 
+## 2026-11-29 (guard: turn after backing up)
+- After a cliff or bump the guard now backs up 100 mm and then turns ~45 deg
+  left in place (`guard_turn_mm` 94, `guard_turn_speed` 60), so she faces
+  away and the next stick push doesn't go straight back at the edge.
+
 ## 2026-11-29 (safety guard v3.1)
 - v3 table test passed: the robot stopped at the edge (cliff 140 mm) and backed
   up; no fall. But driving stuttered (move, stop, wait). Cause: every short

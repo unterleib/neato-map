@@ -5,8 +5,8 @@
 # answer arrives) and stops the wheels itself, without Home Assistant or Wi-Fi.
 # While the stick is used, LiDAR scans pause (a scan blocks the serial line for
 # ~0.5 s); they run again after guard_scan_idle_ms without stick input.
-#   cliff  (DropSensorLeft/Right >= guard_cliff_mm) -> stop, back up
-#   bumper (any front/side bit)                     -> stop, back up
+#   cliff  (DropSensorLeft/Right >= guard_cliff_mm) -> stop, back up, turn ~45 deg left
+#   bumper (any front/side bit)                     -> stop, back up, turn ~45 deg left
 #   wheel drop (robot lifted / wheel over an edge)  -> stop, no backing up
 # After a trip the joystick is ignored until it is back in the centre.
 # Moves are short (neato_drive joy_lead_ms) and a new move is only sent while
@@ -25,6 +25,9 @@ substitutions:
   guard_reply_timeout_ms: "800" # resend if no answer within this (not sooner: avoids piling up requests)
   guard_backup_mm: "100"        # how far to back up after a cliff or bump
   guard_backup_speed: "80"      # mm/s
+  guard_turn_mm: "94"           # wheel travel of the turn after backing up: ~45 deg left
+                                # (pi x ~240 mm wheel base x 45/360); negative = right
+  guard_turn_speed: "60"        # mm/s wheel speed for that turn
   guard_trip_window_ms: "10000"
   guard_scan_idle_ms: "1500"    # LiDAR scans only after this long without stick input
 
@@ -99,6 +102,9 @@ script:
                   - uart.write: {id: uart_bus, data: "SetMotor LWheelEnable RWheelEnable\n"}
                   - delay: 100ms
                   - uart.write: {id: uart_bus, data: "SetMotor LWheelDist -${guard_backup_mm} RWheelDist -${guard_backup_mm} Speed ${guard_backup_speed}\n"}
+                  - delay: 1500ms
+                  # then turn left in place (~45 degrees), away from the edge
+                  - uart.write: {id: uart_bus, data: "SetMotor LWheelDist -${guard_turn_mm} RWheelDist ${guard_turn_mm} Speed ${guard_turn_speed}\n"}
                   - delay: 1800ms
                   - uart.write: {id: uart_bus, data: "SetMotor LWheelDisable RWheelDisable\n"}
             - delay: 300ms

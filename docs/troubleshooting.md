@@ -83,3 +83,8 @@ then clear the map and re-run from the dock. Tunables are the constants
 Drift between scans smears a wall over several cells. 0.1.4 thins them when
 drawing (`THIN_REL` in `render.py`, lower = thicker). Real fix needs better
 pose estimates (wheel odometry or `GetRobotPos`) or line fitting of walls.
+
+## Dock marker in the middle of the room after add-on updates
+Before 0.1.8 a restart reset the pose to the origin on the next scan. Fix:
+dock the robot, clear the map (`reset_maps` true, restart, false), start the
+next run from the dock. From 0.1.8 on restarts keep the pose.

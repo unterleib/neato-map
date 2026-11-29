@@ -236,7 +236,9 @@ class RobotMap:
 
     # ---- persistence --------------------------------------------------
     def save(self, path: str):
-        np.savez_compressed(path, grid=self.grid, hits=self.hits, res=self.res)
+        np.savez_compressed(path, grid=self.grid, hits=self.hits, res=self.res,
+                            pose=self.pose, last_packet=self.last_packet,
+                            path=np.array(self.path[-5000:], np.float32).reshape(-1, 2))
 
     def load(self, path: str) -> bool:
         try:
@@ -247,6 +249,12 @@ class RobotMap:
             self.hits = (z["hits"].astype(np.uint8) if "hits" in z.files
                          else (self.grid > 0.6).astype(np.uint8) * MIN_HITS)
             self._field = None
+            # keep the run going across an add-on restart (otherwise the pose
+            # would restart at the dock wherever the robot really is)
+            if "pose" in z.files:
+                self.pose = z["pose"].astype(np.float64)
+                self.last_packet = float(z["last_packet"])
+                self.path = [tuple(p) for p in z["path"].tolist()]
             return True
         except (OSError, KeyError, ValueError):
             return False

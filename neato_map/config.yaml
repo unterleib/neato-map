@@ -1,5 +1,5 @@
 name: Neato Map
-version: "0.1.7"
+version: "0.1.8"
 slug: neato_map
 description: Builds a floor map from the LiDAR scans of Neato Botvac robots running ESPHome
 arch:

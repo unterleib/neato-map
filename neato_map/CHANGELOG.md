@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8
+- Fix: an add-on restart (or update) during a run moved the map origin to
+  wherever the robot happened to be. The pose, path and last-scan time are now
+  saved with the map and restored, so a restart no longer starts a "new run"
+  unless the robot has been silent for `new_run_gap_s`.
+
 ## 0.1.7
 - `wall_style` gets a middle setting, `balanced` (new default): all detail is
   kept, and only wall stretches longer than 1.5 m are drawn as straight lines.

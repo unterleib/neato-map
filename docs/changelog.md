@@ -52,3 +52,8 @@
   over 1.5 m straightened. Feedback: `detailed` still looked rough, `clean` lost
   detail. Root cause of the roughness is pose drift between scans (see
   troubleshooting); better pose estimates are the real fix.
+- Add-on 0.1.8: pose/path/last-scan time persisted with the map. Bug found on
+  the live map: every add-on restart (several updates in a row) treated the
+  next scan as "new run, pose = dock", so the dock marker ended up where the
+  robot stood, not at the dock. Lesson: do not restart/update the add-on while
+  a robot is driving (before 0.1.8); maps made across restarts need a clear.

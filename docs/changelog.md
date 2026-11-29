@@ -1,5 +1,16 @@
 # Project log
 
+## 2026-11-29 (live safety sensors)
+- New optional package `esphome/neato_sensors.yaml` + `docs/live-sensors.md`:
+  drop (cliff), wheel-drop, bumper, wall, accel Z and magnetic sensors as
+  read-only HA entities, polled while `sensor_poll_<robot>` is on. Built
+  because reading these through raw commands and copied logs was too slow for
+  test H1. Config validated with ESPHome 2026.11.1 (stand-in for fang).
+- Finding: bumper bits read fine over serial (LFRONTBIT = 1 when pressed).
+  Lifting the robot during a clean gives robot error 239, shown on the robot
+  as "Please put me down on the floor" (fang's Robot Error entity shows
+  `239 -`). `DropSensorLeft/Right` read 0 mm in all 4 samples so far.
+
 ## 2026-11-29 (exploration mode design)
 - First H1 attempt: robot driven over a table edge in drive mode, caught by hand (no cliff
   stop in TestMode, as expected). Drop sensors read 0 mm in TestMode. See

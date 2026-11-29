@@ -107,3 +107,9 @@ the table → `DropSensorLeft/Right` still 0 mm. So either the drop sensors sit
 further back than the front lip, or they read 0 in TestMode. Next: find the
 two drop sensor windows on the underside, put those over the edge, and read
 once with TestMode on and once with it off.
+Later samples: still 0 mm (4 readings, TestMode on and off). Lifting the robot
+during a normal clean raised robot error 239 ("Please put me down on the
+floor"), so the firmware itself does detect a pickup. `GetDigitalSensors`
+showed the bumper bit working, wheel-drop bits 0 at that moment. Next: watch
+the live entities from `neato_sensors.yaml` while holding the robot.
+

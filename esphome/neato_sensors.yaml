@@ -1,0 +1,95 @@
+# neato-map ESPHome package: live safety sensors (read-only).
+#
+# Shows the robot's own cliff (drop), wheel-drop and bumper sensors as Home
+# Assistant entities, so they can be watched live (e.g. while holding the
+# robot over a table edge). This only READS sensors. It does not stop or
+# drive anything; the cliff/bump reflexes come later (docs/exploration-design.md).
+#
+# Needs: fang_gen2.yaml (uart_bus) and the `name` substitution.
+# Include it after neato_map.yaml. Switch `sensor_poll_<name>` on to start
+# polling; it is off at every boot.
+#
+# Optional substitution:
+#   sensor_poll_interval: time between two requests (default 500ms). Requests
+#   alternate between GetAnalogSensors and GetDigitalSensors, so each one is
+#   refreshed every 2 x interval.
+
+substitutions:
+  sensor_poll_interval: 500ms
+
+# No id on purpose: merges into fang's single uart_bus (see neato_map.yaml).
+uart:
+  debug:
+    sequence:
+      - lambda: |-
+          if (bytes.size() < 20) return;
+          std::string s(bytes.begin(), bytes.end());
+          // value after "<key>," (digital) or after "<key>,<unit>," (analog)
+          auto field = [&s](const char *key, int commas, int &out) -> bool {
+            size_t p = s.find(key);
+            if (p == std::string::npos) return false;
+            p += strlen(key);
+            for (int i = 0; i < commas; i++) {
+              p = s.find(',', p);
+              if (p == std::string::npos) return false;
+              p++;
+            }
+            out = atoi(s.c_str() + p);
+            return true;
+          };
+          int v;
+          if (s.rfind("GetAnalogSensors", 0) == 0) {
+            if (field("DropSensorLeft", 2, v))  id(drop_left).publish_state(v);
+            if (field("DropSensorRight", 2, v)) id(drop_right).publish_state(v);
+            if (field("WallSensor", 2, v))      id(wall_sensor).publish_state(v);
+            if (field("AccelerometerZ", 2, v))  id(accel_z).publish_state(v);
+            if (field("MagSensorLeft", 2, v))   id(mag_left).publish_state(v);
+            if (field("MagSensorRight", 2, v))  id(mag_right).publish_state(v);
+          } else if (s.rfind("GetDigitalSensors", 0) == 0) {
+            if (field("SNSR_LEFT_WHEEL_EXTENDED", 1, v))  id(wheel_drop_left).publish_state(v != 0);
+            if (field("SNSR_RIGHT_WHEEL_EXTENDED", 1, v)) id(wheel_drop_right).publish_state(v != 0);
+            if (field("LFRONTBIT", 1, v)) id(bump_left_front).publish_state(v != 0);
+            if (field("RFRONTBIT", 1, v)) id(bump_right_front).publish_state(v != 0);
+            if (field("LSIDEBIT", 1, v))  id(bump_left_side).publish_state(v != 0);
+            if (field("RSIDEBIT", 1, v))  id(bump_right_side).publish_state(v != 0);
+          }
+
+globals:
+  - id: sensor_poll_toggle
+    type: bool
+    initial_value: 'false'
+
+switch:
+  - platform: template
+    id: sensor_poll
+    name: "sensor_poll_${name}"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+
+interval:
+  - interval: ${sensor_poll_interval}
+    then:
+      - if:
+          condition:
+            switch.is_on: sensor_poll
+          then:
+            - lambda: |-
+                id(sensor_poll_toggle) = !id(sensor_poll_toggle);
+                id(uart_bus).write_str(id(sensor_poll_toggle) ? "GetAnalogSensors\n"
+                                                              : "GetDigitalSensors\n");
+
+sensor:
+  - {platform: template, id: drop_left,   name: "drop_left_${name}",   unit_of_measurement: mm, accuracy_decimals: 0}
+  - {platform: template, id: drop_right,  name: "drop_right_${name}",  unit_of_measurement: mm, accuracy_decimals: 0}
+  - {platform: template, id: wall_sensor, name: "wall_sensor_${name}", unit_of_measurement: mm, accuracy_decimals: 0}
+  - {platform: template, id: accel_z,     name: "accel_z_${name}",     unit_of_measurement: mG, accuracy_decimals: 0, entity_category: diagnostic}
+  - {platform: template, id: mag_left,    name: "mag_left_${name}",    accuracy_decimals: 0, entity_category: diagnostic}
+  - {platform: template, id: mag_right,   name: "mag_right_${name}",   accuracy_decimals: 0, entity_category: diagnostic}
+
+binary_sensor:
+  - {platform: template, id: wheel_drop_left,  name: "wheel_drop_left_${name}"}
+  - {platform: template, id: wheel_drop_right, name: "wheel_drop_right_${name}"}
+  - {platform: template, id: bump_left_front,  name: "bump_left_front_${name}"}
+  - {platform: template, id: bump_right_front, name: "bump_right_front_${name}"}
+  - {platform: template, id: bump_left_side,   name: "bump_left_side_${name}"}
+  - {platform: template, id: bump_right_side,  name: "bump_right_side_${name}"}

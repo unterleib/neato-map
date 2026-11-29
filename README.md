@@ -20,6 +20,7 @@ firmware into a floor map.
   change: no per-line logging of LiDAR scans (that froze the ESP ~4 s per scan).
 - `docs/` – setup from scratch, how it works, decisions, troubleshooting, log.
   Planned autonomous exploration mode: `docs/exploration-design.md`.
+  Live safety sensors (optional): `docs/live-sensors.md`.
 - `tests/` – simulator (`python3 tests/sim.py 300`) and an end-to-end UDP test.
 
 Nothing in this repository is specific to one home: robot names, addresses

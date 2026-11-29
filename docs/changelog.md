@@ -1,5 +1,8 @@
 # Project log
 
+## 2026-11-29 (firmware research)
+- New `docs/firmware-research.md`: what is known about the gen2 serial shell, safe/unsafe command list, discovery plan. Read-only discovery only.
+
 ## 2026-11-28
 - LiDAR test: `GetLDSScan` answers during normal cleaning (360°, ~5 Hz spin).
 - LiDAR sector sensors on the ESP; fixed `!extend` error (dict-form uart).

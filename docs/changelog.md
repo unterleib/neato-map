@@ -1,6 +1,9 @@
 # Project log
 
 ## 2026-11-29 (firmware research)
+- Added dashboard/neato-joystick-card.js: a self-contained Lovelace analog
+  thumb-stick that drives the joystick numbers with a release-to-stop deadman,
+  plus a "Neato Drive" HA dashboard (one stick per robot + STOP).
 - Added analog hold-to-move joystick to esphome/neato_drive.yaml: two numbers
   (drive_throttle/drive_steer) mixed to differential wheel moves with a
   deadman watchdog. Docs: docs/manual-drive.md. Needs an ESP reflash to use.

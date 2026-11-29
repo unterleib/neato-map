@@ -10,3 +10,10 @@
 | 2026-11-28 | Ship a patched copy of fang `gen2.yaml` | fang logs each reply line with a 10 ms pause; a scan froze the ESP ~4 s. Drop the copy once fixed upstream |
 | 2026-11-28 | No software no-go zones | gen2 firmware can't replan around zones; only stop/home is possible over serial. Magnetic boundary strips are the reliable option |
 | 2026-11-28 | Repo made public | Private add-on repos need a token in the add-on store URL and in ESPHome; fine-grained tokens kept failing (403). The repo holds no private data |
+
+## Live map update speed (2026-11-29)
+Delay between robot movement and picture was 5-15 s: 5 s write interval plus
+Home Assistant's ~10 s still-image polling of camera entities. Chosen: write
+every 1 s (cheap: ~40 ms render) and show it through a self-reloading page in
+an iframe card. Not chosen yet: scan interval below 1.5 s on the ESP (more UART
+and Wi-Fi load; to be tested separately).

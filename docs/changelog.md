@@ -61,3 +61,8 @@
   is deprecated, move build parameters into the Dockerfile"); base image now
   `FROM ghcr.io/home-assistant/base:3.21` in the Dockerfile.
 - Second robot's new entities renamed in the HA registry to short IDs and Title Case names (e.g. `sensor.<robot>_lidar_front` "LiDAR Front", `switch.<robot>_map_stream` "Map Stream"); the ESPHome names stay unchanged so unique IDs do not change.
+- Add-on 0.1.10: map picture written every 1 s (was 5), state every 10 s, plus
+  `viewer.html` that reloads the picture every second for an iframe card.
+  Observed delay before: ~5 s save interval + ~10 s camera polling in the
+  dashboard. Scan interval on the ESP (1.5 s) not changed yet; lowering it is a
+  separate hardware-risk test.

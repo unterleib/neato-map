@@ -21,13 +21,33 @@ OUT_DIR = os.environ.get("NEATO_MAP_OUT", "/homeassistant/www/neato-map")
 REC_DIR = os.environ.get("NEATO_MAP_REC", "/share/neato-map")
 
 log = logging.getLogger("neato_map")
+STATE_INTERVAL_S = 10.0
+
+VIEWER_HTML = """<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#ececec}
+img{width:100%;height:100%;object-fit:contain}</style>
+<img id="m">
+<script>
+// live viewer: /local/neato-map/viewer.html?robot=<name>, reloads the picture every second
+const robot = new URLSearchParams(location.search).get('robot') || 'vacuum1';
+const img = document.getElementById('m');
+function tick() {
+  const n = new Image();
+  n.onload = () => { img.src = n.src; setTimeout(tick, 1000); };
+  n.onerror = () => setTimeout(tick, 3000);
+  n.src = robot + '_map.png?' + Date.now();
+}
+tick();
+</script>
+"""
 
 
 def load_options() -> dict:
     defaults = {
         "udp_port": 7781, "resolution_mm": 50, "map_size_m": 40,
         "lidar_angle_offset_deg": 0, "search_mm": 400, "search_deg": 20,
-        "new_run_gap_s": 300, "save_interval_s": 5, "reset_maps": False,
+        "new_run_gap_s": 300, "save_interval_s": 1, "reset_maps": False,
         "record_scans": True, "wall_style": "balanced",
         "log_level": "info",
     }
@@ -60,6 +80,11 @@ def main():
                         format="%(asctime)s %(levelname)s %(message)s")
     os.makedirs(STATE_DIR, exist_ok=True)
     os.makedirs(OUT_DIR, exist_ok=True)
+    try:
+        with open(os.path.join(OUT_DIR, "viewer.html"), "w", encoding="utf-8") as f:
+            f.write(VIEWER_HTML)
+    except OSError as e:
+        log.warning("could not write viewer.html: %s", e)
 
     robots: dict[str, RobotMap] = {}
     dirty: dict[str, float] = {}
@@ -83,6 +108,7 @@ def main():
     log.info("listening for scans on UDP port %s", opt["udp_port"])
 
     last_save = 0.0
+    last_state: dict[str, float] = {}
     while True:
         try:
             data, _addr = sock.recvfrom(4096)
@@ -113,9 +139,12 @@ def main():
                 try:
                     render_png(r, os.path.join(OUT_DIR, f"{name}_map.png"),
                                opt["wall_style"])
-                    r.save(os.path.join(STATE_DIR, f"{name}.npz"))
-                    log.info("%s: map saved (%d scans, %d matched, score %.2f)",
-                             name, r.scans, r.matched, r.last_score)
+                    # the state file is bigger; write it less often
+                    if now - last_state.get(name, 0.0) >= STATE_INTERVAL_S:
+                        r.save(os.path.join(STATE_DIR, f"{name}.npz"))
+                        last_state[name] = now
+                        log.info("%s: state saved (%d scans, %d matched, score %.2f)",
+                                 name, r.scans, r.matched, r.last_score)
                 except OSError as e:
                     log.error("%s: could not save map: %s", name, e)
             dirty.clear()

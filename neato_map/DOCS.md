@@ -21,7 +21,7 @@ fang / neato-brainslug ESPHome firmware.
 | `lidar_angle_offset_deg` | 0 | Rotate scans if the map comes out turned |
 | `search_mm` / `search_deg` | 400 / 20 | How far the robot may move between scans |
 | `new_run_gap_s` | 300 | Silence after which the next scan counts as a new run from the dock |
-| `save_interval_s` | 5 | How often the PNG is written |
+| `save_interval_s` | 1 | How often the PNG is written (the saved map state is written every 10 s) |
 | `reset_maps` | false | Start with empty maps (turn it off again afterwards) |
 | `wall_style` | balanced | `detailed`: every wall cell is drawn (stray dots removed). `balanced`: like detailed, but stretches of wall longer than 1.5 m are drawn as straight lines; furniture and small shapes stay as they are. `clean`: walls thinned and long stretches drawn as straight lines, less detail |
 | `record_scans` | true | Save raw scans to `/share/neato-map/` for replay (`tests/replay.py`) |
@@ -30,3 +30,14 @@ fang / neato-brainslug ESPHome firmware.
 Add a **Local File** camera (Settings → Devices & services → Add integration →
 Local File) with the path `/config/www/neato-map/<robot>_map.png`, then use a
 Picture Entity card with that camera.
+
+## Live view (updates every second)
+A picture card on a Local File camera refreshes only every ~10 s. For a live
+picture, the add-on also writes `/config/www/neato-map/viewer.html`, a tiny page
+that reloads `<robot>_map.png` every second. Show it with an iframe card:
+
+```yaml
+type: iframe
+url: /local/neato-map/viewer.html?robot=vacuum1
+aspect_ratio: 120%
+```

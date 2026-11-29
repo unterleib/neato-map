@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.10
+- Faster picture: the PNG is written every second (`save_interval_s` default
+  1; was 5), the larger state file every 10 s. Rendering takes about 40 ms.
+- New live viewer page `viewer.html` (see DOCS) that reloads the picture every
+  second, because Home Assistant's picture card only polls a camera every
+  ~10 s.
+
 ## 0.1.9
 - Removed the deprecated `build.yaml`; the base image
   (`ghcr.io/home-assistant/base:3.21`, multi-arch) is now set in the Dockerfile.

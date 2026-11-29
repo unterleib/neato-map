@@ -151,7 +151,7 @@ until H1–H3 and F4 pass, STOP button open on the phone.
 **Hand tests at a table edge first:**
 | ID | Test | Pass |
 |---|---|---|
-| H1 | Move the robot slowly by hand over a table edge (front, each corner, sideways as in wall following) and over every floor type, incl. dark tiles and rugs | edge reading clearly different from every floor → set cliff threshold |
+| H1 | Drive mode OFF (no cliff stop yet!). Move the robot slowly by hand over a table edge (front, each corner, sideways as in wall following) and over every floor type, incl. dark tiles and rugs | edge reading clearly different from every floor → set cliff threshold |
 | H2 | Robot on blocks (wheels free), drive command running, hold a drop sensor over the edge | wheels stop within one cycle |
 | H3 | Press a bumper while a move runs on blocks | wheels stop |
 

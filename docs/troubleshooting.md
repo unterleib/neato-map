@@ -88,3 +88,15 @@ pose estimates (wheel odometry or `GetRobotPos`) or line fitting of walls.
 Before 0.1.8 a restart reset the pose to the origin on the next scan. Fix:
 dock the robot, clear the map (`reset_maps` true, restart, false), start the
 next run from the dock. From 0.1.8 on restarts keep the pose.
+
+## Robot drove off a table edge in drive mode (2026-11-29)
+Test H1 (cliff values at a table edge) was done with the joystick in drive
+mode, and the robot drove over the edge and fell. Expected: in TestMode the
+stock firmware does **not** stop for cliffs, and `neato_drive.yaml` has no
+cliff check yet. Rule: until the ESP reflexes exist (exploration design,
+stage 1), never drive on a raised surface; for H1 keep drive mode **off** and
+move the robot by hand.
+One `GetAnalogSensors` reply in TestMode (robot level, AccelerometerZ ≈ 1000 mG)
+showed `DropSensorLeft,mm,0` and `DropSensorRight,mm,0`. Unknown yet whether 0
+means "floor close", "sensor off in TestMode" or "no reading". Next: read the
+values with TestMode off, flat and held over an edge, to see if they change.

@@ -45,7 +45,7 @@ never stored in or linked from this repo.
 
 ## Results
 
-- 2026-11-29: full `Help` captured on Conchita (same firmware both robots).
+- 2026-11-29: full `Help` captured on one robot (same firmware on both robots).
   See `serial-command-set-gen2.md` for the 40-command catalogue. Method:
   set `select.<robot>_logger_select` to DEBUG, send `Help`, read the raw
   reply from the ESPHome device log (`uart_debug` `<<<` lines); set logger

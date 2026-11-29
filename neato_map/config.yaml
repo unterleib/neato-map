@@ -1,5 +1,5 @@
 name: Neato Map
-version: "0.1.6"
+version: "0.1.7"
 slug: neato_map
 description: Builds a floor map from the LiDAR scans of Neato Botvac robots running ESPHome
 arch:
@@ -25,7 +25,7 @@ options:
   save_interval_s: 5
   reset_maps: false
   record_scans: true
-  wall_style: detailed
+  wall_style: balanced
   log_level: info
 schema:
   udp_port: port
@@ -38,5 +38,5 @@ schema:
   save_interval_s: int(1,120)
   reset_maps: bool
   record_scans: bool
-  wall_style: list(detailed|clean)
+  wall_style: list(detailed|balanced|clean)
   log_level: list(debug|info|warning|error)

@@ -58,9 +58,10 @@ LINE_TOL = 1.5      # cells: how far a wall cell may sit from its fitted line
 LINE_MIN = 12       # cells: shortest stretch turned into a straight line
 LINE_GAP = 3        # cells: gap allowed inside one stretch
 MAX_LINES = 60
+LONG_WALL = 30      # cells (1.5 m): the 'balanced' style only straightens stretches this long
 
 
-def _fit_lines(wall: np.ndarray):
+def _fit_lines(wall: np.ndarray, line_min: int = LINE_MIN):
     """Find straight wall stretches (Hough, 1 degree steps).
 
     Returns (segments, rest): segments are ((x0, y0), (x1, y1)) in cell
@@ -75,7 +76,7 @@ def _fit_lines(wall: np.ndarray):
     segs = []
     for _ in range(MAX_LINES):
         idx = np.nonzero(alive)[0]
-        if len(idx) < LINE_MIN:
+        if len(idx) < line_min:
             break
         rho = pts[idx, 0:1] * cs[None, :] + pts[idx, 1:2] * sn[None, :]
         rb = np.round(rho).astype(np.int32)
@@ -86,13 +87,13 @@ def _fit_lines(wall: np.ndarray):
         # merge neighbouring rho bins so a 1-2 cell thick wall counts once
         acc3 = acc + np.roll(acc, 1, 0) + np.roll(acc, -1, 0)
         r0, t0 = np.unravel_index(int(np.argmax(acc3)), acc3.shape)
-        if acc3[r0, t0] < LINE_MIN:
+        if acc3[r0, t0] < line_min:
             break
         rho0 = float(r0 + rmin)
         d = pts[idx, 0] * cs[t0] + pts[idx, 1] * sn[t0] - rho0
         near = np.abs(d) <= LINE_TOL
         cand = idx[near]
-        if len(cand) < LINE_MIN:
+        if len(cand) < line_min:
             alive[idx[np.argmax(near)] if near.any() else idx[0]] = False
             continue
         along = pts[cand, 0] * -sn[t0] + pts[cand, 1] * cs[t0]
@@ -101,7 +102,7 @@ def _fit_lines(wall: np.ndarray):
         cuts = np.nonzero(np.diff(along) > LINE_GAP)[0] + 1
         used = False
         for run, a in zip(np.split(cand, cuts), np.split(along, cuts)):
-            if a[-1] - a[0] >= LINE_MIN:
+            if a[-1] - a[0] >= line_min:
                 q = pts[run]
                 c = q.mean(0)
                 u = np.linalg.svd(q - c, full_matrices=False)[2][0]   # least-squares direction
@@ -164,11 +165,12 @@ def render_png(r, path: str, style: str = "detailed"):
     img[:] = BG
     img[sub < -0.5] = FLOOR
     clean = style == "clean"
+    straight = style in ("clean", "balanced")
     cells = (_thin(sub) if clean else sub > 0.6) & (r.hits[y0:y1, x0:x1] >= MIN_HITS)
     wall = _clean_walls(cells, sub < -0.5)
     segs = []
-    if clean and wall.sum() >= LINE_MIN:
-        segs, wall = _fit_lines(wall)
+    if straight and wall.sum() >= LINE_MIN:
+        segs, wall = _fit_lines(wall, LINE_MIN if clean else LONG_WALL)
     img[wall] = WALL
     # image rows grow downward, map y grows to the left of the dock -> flip
     img = img[::-1]

@@ -48,3 +48,7 @@
 - Add-on 0.1.6: option `wall_style` (`detailed` default / `clean`). Feedback:
   thinning and straight lines removed useful detail (furniture shapes), so the
   detailed cell view is the default again; `clean` stays available.
+- Add-on 0.1.7: `wall_style` `balanced` (default): detail kept, only stretches
+  over 1.5 m straightened. Feedback: `detailed` still looked rough, `clean` lost
+  detail. Root cause of the roughness is pose drift between scans (see
+  troubleshooting); better pose estimates are the real fix.

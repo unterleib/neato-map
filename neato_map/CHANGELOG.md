@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7
+- `wall_style` gets a middle setting, `balanced` (new default): all detail is
+  kept, and only wall stretches longer than 1.5 m are drawn as straight lines.
+
 ## 0.1.6
 - New option `wall_style`: `detailed` (default) draws every wall cell, only
   stray dots and tiny blobs removed; `clean` thins walls and draws long

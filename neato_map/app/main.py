@@ -28,7 +28,7 @@ def load_options() -> dict:
         "udp_port": 7781, "resolution_mm": 50, "map_size_m": 40,
         "lidar_angle_offset_deg": 0, "search_mm": 400, "search_deg": 20,
         "new_run_gap_s": 300, "save_interval_s": 5, "reset_maps": False,
-        "record_scans": True, "wall_style": "detailed",
+        "record_scans": True, "wall_style": "balanced",
         "log_level": "info",
     }
     try:

@@ -1,5 +1,18 @@
 # Project log
 
+## 2026-11-29 (firmware research)
+- Added analog hold-to-move joystick to esphome/neato_drive.yaml: two numbers
+  (drive_throttle/drive_steer) mixed to differential wheel moves with a
+  deadman watchdog. Docs: docs/manual-drive.md. Needs an ESP reflash to use.
+- Captured live GetDigitalSensors/GetMotors/GetAnalogSensors field lists ->
+  docs/sensor-fields-gen2.md. Bumpers are digital bits; wheel encoders
+  (PositionInMM) give odometry; MagSensor* reads magnetic boundary strips;
+  DropSensor* + accelerometer give cliff/pickup detection.
+- Captured the full gen2 serial command set (40 commands) via `Help` at DEBUG;
+  saved as `docs/serial-command-set-gen2.md`. Confirmed no `GetRobotPos` on
+  gen2; `GetMotors`, `PlaySound`, `Upload` present.
+- New `docs/firmware-research.md`: what is known about the gen2 serial shell, safe/unsafe command list, discovery plan. Read-only discovery only.
+
 ## 2026-11-28
 - LiDAR test: `GetLDSScan` answers during normal cleaning (360°, ~5 Hz spin).
 - LiDAR sector sensors on the ESP; fixed `!extend` error (dict-form uart).

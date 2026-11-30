@@ -1,5 +1,12 @@
 # Project log
 
+## 2026-11-30 (MP3 player bench test)
+- New `esphome/bench/audio_bench.yaml`: spare ESP32-C3 (or classic ESP32)
+  with the same `neato_audio.yaml`, pins and SD layout as the robots, plus
+  bench-only tests: SD file counts read back from the player (total, /01,
+  /02), player status/errors, play tune/phrase by number, next tune, advert
+  test, walk through every file. Docs: `docs/audio-bench.md`.
+
 ## 2026-11-30 (MP3 player: whistled tunes and phrases)
 - New `esphome/neato_audio.yaml`: DFPlayer Mini on its own UART (TX GPIO4 via
   1 kOhm, RX GPIO5, BUSY GPIO3). Whistle switch loops random tunes from /01,

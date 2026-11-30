@@ -7,6 +7,8 @@ existing ESP32-C3; no second microcontroller.
 Files: `esphome/neato_audio.yaml` (ESPHome package),
 `homeassistant/audio_automations.yaml` (HA automations).
 
+Test it on the table first with a spare ESP32: `docs/audio-bench.md`.
+
 ## Parts (per robot)
 - DFPlayer Mini (YX5200 or compatible) + microSD card (1-32 GB)
 - Speaker 4-8 Ohm, max 3 W (mount: speaker cradle, see the project notes)

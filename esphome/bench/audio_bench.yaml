@@ -1,0 +1,200 @@
+# ============================================================
+# MP3 player BENCH TEST - a spare ESP32 board, no robot needed.
+# Uses the SAME package (esphome/neato_audio.yaml), pins and SD card layout as
+# the robots, so a pass here carries over. See docs/audio-bench.md.
+# WHERE: HA > Settings > Apps > ESPHome > + New device > Continue > name
+#        "audiobench" > Skip > ESP32-C3, then Edit, select all, paste this,
+#        Save. First install over USB (docs/audio-bench.md), later over Wi-Fi.
+# ============================================================
+substitutions:
+  name: audiobench
+  tune_count: "4"           # files in /01 (match your card)
+  phrase_count: "20"        # files in /02 and /ADVERT (match your card)
+  # Same pins as the robots (ESP32-C3). On a classic ESP32 devkit use
+  # audio_tx "17", audio_rx "16", audio_busy "4" and change esp32: below.
+  audio_tx: "4"
+  audio_rx: "5"
+  audio_busy: "3"
+
+esphome:
+  name: ${name}
+  friendly_name: Audio Bench
+
+esp32:
+  variant: ESP32C3          # classic ESP32: board: esp32dev (and remove variant)
+  framework:
+    type: esp-idf
+
+logger:
+  level: VERBOSE
+  logs:
+    component: DEBUG
+    api: DEBUG
+    wifi: DEBUG
+    sensor: DEBUG
+    dfplayer: VERBOSE       # shows every reply from the player in the log
+
+api:                        # HA provisions the encryption key when adopting
+
+ota:
+  - platform: esphome
+    password: !secret neato_vacuum_ota
+
+wifi:
+  ssid: !secret ssid1
+  password: !secret wifi_password
+  ap:                       # fallback hotspot if Wi-Fi fails
+
+captive_portal:
+
+packages:
+  audio:
+    url: https://github.com/<USER>/neato-map
+    ref: main
+    files:
+      - esphome/neato_audio.yaml
+    refresh: always
+
+# ---- bench-only extras -------------------------------------------------
+
+# Read the player's replies: SD card file counts and errors become sensors.
+uart:
+  - id: !extend uart_dfplayer
+    debug:
+      direction: RX
+      dummy_receiver: false
+      after:
+        delimiter: [0xEF]
+      sequence:
+        - lambda: |-
+            if (bytes.size() < 10) return;
+            size_t s = bytes.size() - 10;          // frame = last 10 bytes
+            if (bytes[s] != 0x7E) return;
+            uint8_t cmd = bytes[s + 3];
+            int arg = (bytes[s + 5] << 8) | bytes[s + 6];
+            if (cmd == 0x48) id(sd_files_total).publish_state(arg);
+            else if (cmd == 0x4E) {
+              if (id(bench_query_folder) == 1) id(sd_files_01).publish_state(arg);
+              else id(sd_files_02).publish_state(arg);
+            } else if (cmd == 0x3F || cmd == 0x3A) id(sd_status).publish_state("card OK");
+            else if (cmd == 0x3B) id(sd_status).publish_state("card removed");
+            else if (cmd == 0x40) {
+              const char *e[] = {"?", "busy / not ready", "sleeping", "serial error",
+                                 "checksum error", "track out of range",
+                                 "track not found", "advert only while playing",
+                                 "SD read failed", "sleep"};
+              id(sd_status).publish_state(arg >= 1 && arg <= 9 ? e[arg] : "error");
+            }
+
+globals:
+  - id: bench_query_folder
+    type: int
+    initial_value: '0'
+  - id: bench_track
+    type: int
+    initial_value: '0'
+
+sensor:
+  - {platform: template, id: sd_files_total, name: "sd_files_total", accuracy_decimals: 0}
+  - {platform: template, id: sd_files_01, name: "sd_files_folder_01", accuracy_decimals: 0}
+  - {platform: template, id: sd_files_02, name: "sd_files_folder_02", accuracy_decimals: 0}
+
+text_sensor:
+  - {platform: template, id: sd_status, name: "player_status"}
+  - {platform: template, id: bench_now, name: "now_playing"}
+
+number:
+  - platform: template
+    id: bench_n
+    name: "test_track_number"
+    min_value: 1
+    max_value: 255
+    step: 1
+    initial_value: 1
+    optimistic: true
+
+script:
+  - id: bench_raw            # send one raw DFPlayer command
+    parameters: {cmd: int, arg: int}
+    then:
+      - lambda: |-
+          uint8_t hi = (arg >> 8) & 0xFF, lo = arg & 0xFF;
+          uint16_t cs = (uint16_t)(0 - (0xFF + 0x06 + cmd + 0x00 + hi + lo));
+          const uint8_t f[10] = {0x7E, 0xFF, 0x06, (uint8_t) cmd, 0x00, hi, lo,
+                                 (uint8_t)(cs >> 8), (uint8_t)(cs & 0xFF), 0xEF};
+          id(uart_dfplayer).write_array(f, 10);
+  - id: bench_play
+    parameters: {folder: int, file: int}
+    then:
+      - lambda: |-
+          char b[24]; snprintf(b, sizeof(b), "/%02d/%03d.mp3", folder, file);
+          id(bench_now).publish_state(b);
+      - dfplayer.play_folder:
+          folder: !lambda 'return folder;'
+          file: !lambda 'return file;'
+  - id: bench_walk           # play the first 4 s of every file in one folder
+    parameters: {folder: int, count: int}
+    then:
+      - switch.turn_off: audio_whistle
+      - lambda: 'id(bench_track) = 0;'
+      - while:
+          condition:
+            lambda: 'return id(bench_track) < count;'
+          then:
+            - lambda: 'id(bench_track)++;'
+            - script.execute: {id: bench_play, folder: !lambda 'return folder;', file: !lambda 'return id(bench_track);'}
+            - delay: 4s
+      - dfplayer.stop
+      - lambda: 'id(bench_now).publish_state("walk done");'
+
+button:
+  - platform: template
+    name: "sd_check"
+    icon: mdi:sd
+    on_press:
+      - script.execute: {id: bench_raw, cmd: 0x48, arg: 0}     # total files
+      - delay: 300ms
+      - lambda: 'id(bench_query_folder) = 1;'
+      - script.execute: {id: bench_raw, cmd: 0x4E, arg: 1}     # files in /01
+      - delay: 300ms
+      - lambda: 'id(bench_query_folder) = 2;'
+      - script.execute: {id: bench_raw, cmd: 0x4E, arg: 2}     # files in /02
+  - platform: template
+    name: "play_tune_number"
+    on_press:
+      - script.execute: {id: bench_play, folder: 1, file: !lambda 'return (int) id(bench_n).state;'}
+  - platform: template
+    name: "play_phrase_number"
+    on_press:
+      - script.execute: {id: bench_play, folder: 2, file: !lambda 'return (int) id(bench_n).state;'}
+  - platform: template
+    name: "advert_phrase_number"   # only while a tune plays
+    on_press:
+      - script.execute: {id: audio_say, n: !lambda 'return (int) id(bench_n).state;'}
+  - platform: template
+    name: "next_tune"
+    on_press:
+      - script.execute:
+          id: bench_play
+          folder: 1
+          file: !lambda 'int n = (int) id(bench_n).state % ${tune_count} + 1; id(bench_n).publish_state(n); return n;'
+  - platform: template
+    name: "walk_all_tunes"
+    on_press:
+      - script.execute:
+          id: bench_walk
+          folder: 1
+          count: ${tune_count}
+  - platform: template
+    name: "walk_all_phrases"
+    on_press:
+      - script.execute:
+          id: bench_walk
+          folder: 2
+          count: ${phrase_count}
+  - platform: template
+    name: "stop"
+    on_press:
+      - script.stop: bench_walk
+      - switch.turn_off: audio_whistle
+      - dfplayer.stop

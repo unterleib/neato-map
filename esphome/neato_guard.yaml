@@ -40,48 +40,49 @@ globals:
   - {id: guard_sent_ms,    type: uint32_t, restore_value: 'no', initial_value: '0'}
   - {id: guard_busy_ms,    type: uint32_t, restore_value: 'no', initial_value: '0'}
 
-# No id on purpose: merges into fang's uart_bus. Runs after the sensor parser
+# !extend adds this step to fang's uart_bus. Runs after the sensor parser
 # in neato_sensors.yaml, so the sensor states are fresh here.
 uart:
-  debug:
-    sequence:
-      - lambda: |-
-          if (bytes.size() < 20) return;
-          bool analog  = memcmp(bytes.data(), "GetAnalogSensors", 16) == 0;
-          bool digital = bytes.size() >= 17 && memcmp(bytes.data(), "GetDigitalSensors", 17) == 0;
-          if (!analog && !digital) return;
-          id(guard_waiting) = false;          // answer arrived: next request may go
-          if (!id(drive_mode).state || id(guard_stop).is_running()) return;
-          const char *why = nullptr;
-          bool backup = true;
-          if (analog) {
-            float l = id(drop_left).state, r = id(drop_right).state;
-            if ((!isnan(l) && l >= ${guard_cliff_mm}) || (!isnan(r) && r >= ${guard_cliff_mm}))
-              why = "cliff";
-            else if (!isnan(l) && !isnan(r))
-              id(drive_ok_ms) = millis();     // floor seen: the joystick may send the next move
-          } else {
-            if (id(wheel_drop_left).state || id(wheel_drop_right).state) {
-              why = "wheel drop"; backup = false;
-            } else if (id(bump_left_front).state || id(bump_right_front).state ||
-                       id(bump_left_side).state || id(bump_right_side).state) {
-              why = "bumper";
+  - id: !extend uart_bus
+    debug:
+      sequence:
+        - lambda: |-
+            if (bytes.size() < 20) return;
+            bool analog  = memcmp(bytes.data(), "GetAnalogSensors", 16) == 0;
+            bool digital = bytes.size() >= 17 && memcmp(bytes.data(), "GetDigitalSensors", 17) == 0;
+            if (!analog && !digital) return;
+            id(guard_waiting) = false;          // answer arrived: next request may go
+            if (!id(drive_mode).state || id(guard_stop).is_running()) return;
+            const char *why = nullptr;
+            bool backup = true;
+            if (analog) {
+              float l = id(drop_left).state, r = id(drop_right).state;
+              if ((!isnan(l) && l >= ${guard_cliff_mm}) || (!isnan(r) && r >= ${guard_cliff_mm}))
+                why = "cliff";
+              else if (!isnan(l) && !isnan(r))
+                id(drive_ok_ms) = millis();     // floor seen: the joystick may send the next move
+            } else {
+              if (id(wheel_drop_left).state || id(wheel_drop_right).state) {
+                why = "wheel drop"; backup = false;
+              } else if (id(bump_left_front).state || id(bump_right_front).state ||
+                         id(bump_left_side).state || id(bump_right_side).state) {
+                why = "bumper";
+              }
             }
-          }
-          if (why == nullptr) return;
-          // Stop first, before anything else.
-          id(uart_bus).write_str("SetMotor LWheelDisable RWheelDisable\n");
-          id(drive_hold) = true;
-          id(guard_backup) = backup;
-          id(guard_reason).publish_state(why);
-          ESP_LOGW("guard", "trip: %s", why);
-          uint32_t now = millis();
-          if (id(guard_trips) == 0 || now - id(guard_first_trip) > ${guard_trip_window_ms}) {
-            id(guard_trips) = 0;
-            id(guard_first_trip) = now;
-          }
-          id(guard_trips)++;
-          id(guard_stop).execute();
+            if (why == nullptr) return;
+            // Stop first, before anything else.
+            id(uart_bus).write_str("SetMotor LWheelDisable RWheelDisable\n");
+            id(drive_hold) = true;
+            id(guard_backup) = backup;
+            id(guard_reason).publish_state(why);
+            ESP_LOGW("guard", "trip: %s", why);
+            uint32_t now = millis();
+            if (id(guard_trips) == 0 || now - id(guard_first_trip) > ${guard_trip_window_ms}) {
+              id(guard_trips) = 0;
+              id(guard_first_trip) = now;
+            }
+            id(guard_trips)++;
+            id(guard_stop).execute();
 
 script:
   - id: guard_stop

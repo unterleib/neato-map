@@ -1,6 +1,9 @@
 # Copy of fang config/comp/gen2.yaml (MIT, (c) Philip Magyar), from the
-# QuentinRillet/fang fix/esphome-2026.9-set-timezone branch, with one change
-# marked 'neato-map'. Drop this file once the change is merged upstream.
+# QuentinRillet/fang fix/esphome-2026.9-set-timezone branch, with changes
+# marked 'neato-map'. Drop this file once the changes are merged upstream.
+# neato-map: `uart:` is a list and every uart.write names `id: uart_bus`, so a
+# second UART (MP3 player, neato_audio.yaml) can be added and packages can use
+# `id: !extend uart_bus`.
 substitutions:
   version: "1.2.1"
   type: "gen2"
@@ -73,20 +76,20 @@ script:
     mode: queued
     then:
       - delay: 100ms
-      - uart.write: "GetUserSettings \n"
+      - uart.write: {id: uart_bus, data: "GetUserSettings \n"}
 
   - id: get_all_data
     mode: queued
     then: 
-      - uart.write: "GetErr \n"  
+      - uart.write: {id: uart_bus, data: "GetErr \n"}
       - delay: 50ms  
-      - uart.write: "GetCharger \n"    
+      - uart.write: {id: uart_bus, data: "GetCharger \n"}
       - delay: 50ms  
-      - uart.write: "GetUserSettings \n"  
+      - uart.write: {id: uart_bus, data: "GetUserSettings \n"}
       - delay: 50ms
-      - uart.write: "SetSystemMode \n"
+      - uart.write: {id: uart_bus, data: "SetSystemMode \n"}
       - delay: 50ms  
-      - uart.write: "GetVersion \n"    
+      - uart.write: {id: uart_bus, data: "GetVersion \n"}
   
   - id: initial_data_get # when the robot has booted, run this initial fetch after 5 seconds of being able to send commands, the 5 sec needed to the robot can calculate battery level etc.
     mode: queued
@@ -98,18 +101,18 @@ script:
     mode: queued
     then:
       - lambda: 'id(uiState).publish_state("Shutting down...");'
-      - uart.write: "TestMode On \n"
+      - uart.write: {id: uart_bus, data: "TestMode On \n"}
       - delay: 100ms
-      - uart.write: "SetSystemMode Shutdown \n"
+      - uart.write: {id: uart_bus, data: "SetSystemMode Shutdown \n"}
 
   - id: powercycle
     mode: queued
     then:
       - lambda: 'id(initial_ready) = false;' # I want to refetch all data in case we powercycle
       - lambda: 'id(uiState).publish_state("Shutting down...");'
-      - uart.write: "TestMode On \n"
+      - uart.write: {id: uart_bus, data: "TestMode On \n"}
       - delay: 100ms
-      - uart.write: "SetSystemMode PowerCycle \n"
+      - uart.write: {id: uart_bus, data: "SetSystemMode PowerCycle \n"}
 
   - id: play_extra_sounds
     parameters:
@@ -120,10 +123,12 @@ script:
             lambda: |-
               return id(g_play_extra_sounds);
           then:
-            - uart.write: !lambda |-
-                std::string s =
-                  "PlaySound SoundId " + std::to_string(soundid) + "\n";
-                return std::vector<uint8_t>(s.begin(), s.end());
+            - uart.write:
+                id: uart_bus
+                data: !lambda |-
+                    std::string s =
+                      "PlaySound SoundId " + std::to_string(soundid) + "\n";
+                    return std::vector<uint8_t>(s.begin(), s.end());
 
 
 globals:
@@ -151,198 +156,198 @@ globals:
 interval:
   - interval: ${infointerval}
     then:
-      - uart.write: "GetErr \n"
+      - uart.write: {id: uart_bus, data: "GetErr \n"}
   - interval: ${chargerinterval}
     then: 
-      - uart.write: "GetCharger \n"
+      - uart.write: {id: uart_bus, data: "GetCharger \n"}
 
 
 uart:
-  id: uart_bus
-  baud_rate: 115200
-  tx_pin: ${uart_tx}
-  rx_pin: ${uart_rx}
-  rx_buffer_size: 2048
-  debug:
-    dummy_receiver: true
-    direction: RX
-    after:
-      bytes: 0
-      delimiter: "\x1A"
-    sequence:
-      - lambda: !lambda |-
-          UARTDebug::log_string(direction, bytes);
+  - id: uart_bus
+    baud_rate: 115200
+    tx_pin: ${uart_tx}
+    rx_pin: ${uart_rx}
+    rx_buffer_size: 2048
+    debug:
+      dummy_receiver: true
+      direction: RX
+      after:
+        bytes: 0
+        delimiter: "\x1A"
+      sequence:
+        - lambda: !lambda |-
+            UARTDebug::log_string(direction, bytes);
 
-          // convert bytes -> std::string
-          std::string str(bytes.begin(), bytes.end());
+            // convert bytes -> std::string
+            std::string str(bytes.begin(), bytes.end());
 
-          // ---- TRIM FUNCTION ----
-          auto trim = [](std::string &s) {
-            // trim leading
-            s.erase(s.begin(), std::find_if(s.begin(), s.end(),
-                [](unsigned char ch){ return !std::isspace(ch); }));
-            // trim trailing
-            s.erase(std::find_if(s.rbegin(), s.rend(),
-                [](unsigned char ch){ return !std::isspace(ch); }).base(), s.end());
-          };
+            // ---- TRIM FUNCTION ----
+            auto trim = [](std::string &s) {
+              // trim leading
+              s.erase(s.begin(), std::find_if(s.begin(), s.end(),
+                  [](unsigned char ch){ return !std::isspace(ch); }));
+              // trim trailing
+              s.erase(std::find_if(s.rbegin(), s.rend(),
+                  [](unsigned char ch){ return !std::isspace(ch); }).base(), s.end());
+            };
 
-          // --- HEX DECODER ---
-          auto hex_to_uint32 = [](const std::string &hex) -> uint32_t {
-              return static_cast<uint32_t>(strtoul(hex.c_str(), nullptr, 16));
-          };
+            // --- HEX DECODER ---
+            auto hex_to_uint32 = [](const std::string &hex) -> uint32_t {
+                return static_cast<uint32_t>(strtoul(hex.c_str(), nullptr, 16));
+            };
 
-          // ---- SPLIT ON CRLF ----
-          std::vector<std::string> lines;
-          size_t start = 0;
-          size_t end = 0;
+            // ---- SPLIT ON CRLF ----
+            std::vector<std::string> lines;
+            size_t start = 0;
+            size_t end = 0;
 
-          while ((end = str.find("\r\n", start)) != std::string::npos) {
-            std::string line = str.substr(start, end - start);
-            trim(line);
-            if (!line.empty()) lines.push_back(line);
-            start = end + 2;
-          }
-
-          if (start < str.size()) {
-            std::string last = str.substr(start);
-            trim(last);
-            if (!last.empty()) lines.push_back(last);
-          }
-
-          if (lines.empty()) return;
-
-          // ---- DETECT WHICH COMMAND WAS USED ----
-          std::string command = lines[0];  // first line (GetErr, GetState, etc.)
-
-
-          ESP_LOGI("uart_parser", "COMMAND: %s", command.c_str());
-          // ---- OPTIONAL: print each line for debugging ----
-          // neato-map: log_string() pauses 10 ms per line. A LiDAR scan (~360
-          // lines) froze the ESP for ~4 s, and the fast safety polling
-          // (sensor replies ~12-18 lines, several per second, plus SetMotor
-          // echoes) blocked the loop for ~1 s. Skip the per-line log for these.
-          bool quiet = command == "GetLDSScan" || command == "GetAnalogSensors" ||
-                       command == "GetDigitalSensors" || command == "GetMotors" ||
-                       command.rfind("SetMotor", 0) == 0;
-          if (!quiet) for (auto &line : lines) {
-            std::vector<uint8_t> v(line.begin(), line.end());
-            UARTDebug::log_string(direction, v);
-            //ESP_LOGI("uart_parser", "LINE: %s", line.c_str());
-          }
-
-
-
-          // ---- SPECIAL PARSING FOR GetErr ----
-          if (command == "GetErr") {
-            // A GetErr response looks like for gen2:
-            // 0: GetErr
-            // 1: <error>
-
-            if (lines.size() == 3 && lines[1] != "") id(robotError).publish_state(lines[1].c_str());
-            else id(robotError).publish_state("No errors");
-
-            // If we can get erros/alerts, the system is ready for other commands:
-            if (!id(initial_ready)) {
-                id(initial_ready) = true;
-                id(uiState).publish_state("Started, ready for commands!");
-                id(initial_data_get).execute();
-            }
-          }
-
-          else if (command == "GetCharger") {
-            // Format after the header:
-            // Label,Value
-            // FuelPercent,53
-            // BatteryOverTemp,0
-            // ...
-
-            for (size_t i = 2; i < lines.size(); i++) {
-              std::string &line = lines[i];
-
-              size_t comma = line.find(',');
-              if (comma == std::string::npos) continue;
-
-              std::string key = line.substr(0, comma);
-              std::string value = line.substr(comma + 1);
-
-              // Trim them:
-              trim(key);
-              trim(value);
-
-              // ---- MATCH KEYS AND PUBLISH ----
-                   if (key == "FuelPercent") id(chargerFuelPercent).publish_state(atof(value.c_str()));
-              else if (key == "BatteryOverTemp") id(chargerBatteryOverTemp).publish_state(value == "1");
-              else if (key == "ChargingActive") id(chargerChargingActive).publish_state(value == "1");
-              else if (key == "ChargingEnabled") id(chargerChargingEnabled).publish_state(value == "1");
-              else if (key == "ConfidentOnFuel") id(chargerConfidentOnFuel).publish_state(value == "1");
-              else if (key == "OnReservedFuel") id(chargerOnReservedFuel).publish_state(value == "1");
-              else if (key == "EmptyFuel") id(chargerEmptyFuel).publish_state(value == "1");
-              else if (key == "BatteryFailure") id(chargerBatteryFailure).publish_state(value == "1");
-              else if (key == "ExtPwrPresent") id(chargerExtPwrPresent).publish_state(value == "1");
-              else if (key == "ThermistorPresent") id(chargerThermistorPresent).publish_state(value == "1");
-              else if (key == "BattTempCAvg") id(chargerBattTempCAvg).publish_state(atof(value.c_str()));
-              else if (key == "VBattV") id(chargerVBattV).publish_state(atof(value.c_str()));
-              else if (key == "VExtV") id(chargerVExtV).publish_state(atof(value.c_str()));
-              else if (key == "Charger_mAH") id(chargerCharger_mAH).publish_state(atof(value.c_str()));
-              else if (key == "Discharge_mAH") id(chargerDischarge_mAH).publish_state(atof(value.c_str()));
-            }
-          }
-
-          else if (command == "SetSystemMode") { // Using this command to figure out if you have testmode on or off
-            // 0: SetSystemMode
-            // 1: "TestMode must be on to use this command." OR "No options specified"
-            if (lines.size() != 2) return;
-            if (lines[1] == "No options specified") id(testMode).publish_state(true);
-            else if (lines[1] == "TestMode must be on to use this command.") id(testMode).publish_state(false);
-          }
-
-          else if (command == "GetVersion") {
-            for (auto &line : lines) {
-              size_t comma = line.find(',');
-              if (comma == std::string::npos) continue;
-
-              std::string key = line.substr(0, comma);
-              std::string value = line.substr(comma + 1);
-              trim(key);
-              trim(value);
-
-                   if (key == "Serial Number") id(robotSerial).publish_state(value.c_str());
-              else if (key == "Model") id(robotModel).publish_state(value.c_str());
-              else if (key == "Software") id(robotSoftware).publish_state(value.c_str());
-            }
-          }
-
-          else if (command == "GetUserSettings") {
-            for (auto &line : lines) {
+            while ((end = str.find("\r\n", start)) != std::string::npos) {
+              std::string line = str.substr(start, end - start);
               trim(line);
+              if (!line.empty()) lines.push_back(line);
+              start = end + 2;
+            }
 
-              // Skip lines that start with binary/invalid chars
-              if (!line.empty() && static_cast<unsigned char>(line[0]) >= 0x80) continue;
+            if (start < str.size()) {
+              std::string last = str.substr(start);
+              trim(last);
+              if (!last.empty()) lines.push_back(last);
+            }
 
-              // ---- Key,Value lines ----
-              size_t comma = line.find(',');
-              if (comma != std::string::npos) {
+            if (lines.empty()) return;
+
+            // ---- DETECT WHICH COMMAND WAS USED ----
+            std::string command = lines[0];  // first line (GetErr, GetState, etc.)
+
+
+            ESP_LOGI("uart_parser", "COMMAND: %s", command.c_str());
+            // ---- OPTIONAL: print each line for debugging ----
+            // neato-map: log_string() pauses 10 ms per line. A LiDAR scan (~360
+            // lines) froze the ESP for ~4 s, and the fast safety polling
+            // (sensor replies ~12-18 lines, several per second, plus SetMotor
+            // echoes) blocked the loop for ~1 s. Skip the per-line log for these.
+            bool quiet = command == "GetLDSScan" || command == "GetAnalogSensors" ||
+                         command == "GetDigitalSensors" || command == "GetMotors" ||
+                         command.rfind("SetMotor", 0) == 0;
+            if (!quiet) for (auto &line : lines) {
+              std::vector<uint8_t> v(line.begin(), line.end());
+              UARTDebug::log_string(direction, v);
+              //ESP_LOGI("uart_parser", "LINE: %s", line.c_str());
+            }
+
+
+
+            // ---- SPECIAL PARSING FOR GetErr ----
+            if (command == "GetErr") {
+              // A GetErr response looks like for gen2:
+              // 0: GetErr
+              // 1: <error>
+
+              if (lines.size() == 3 && lines[1] != "") id(robotError).publish_state(lines[1].c_str());
+              else id(robotError).publish_state("No errors");
+
+              // If we can get erros/alerts, the system is ready for other commands:
+              if (!id(initial_ready)) {
+                  id(initial_ready) = true;
+                  id(uiState).publish_state("Started, ready for commands!");
+                  id(initial_data_get).execute();
+              }
+            }
+
+            else if (command == "GetCharger") {
+              // Format after the header:
+              // Label,Value
+              // FuelPercent,53
+              // BatteryOverTemp,0
+              // ...
+
+              for (size_t i = 2; i < lines.size(); i++) {
+                std::string &line = lines[i];
+
+                size_t comma = line.find(',');
+                if (comma == std::string::npos) continue;
+
+                std::string key = line.substr(0, comma);
+                std::string value = line.substr(comma + 1);
+
+                // Trim them:
+                trim(key);
+                trim(value);
+
+                // ---- MATCH KEYS AND PUBLISH ----
+                     if (key == "FuelPercent") id(chargerFuelPercent).publish_state(atof(value.c_str()));
+                else if (key == "BatteryOverTemp") id(chargerBatteryOverTemp).publish_state(value == "1");
+                else if (key == "ChargingActive") id(chargerChargingActive).publish_state(value == "1");
+                else if (key == "ChargingEnabled") id(chargerChargingEnabled).publish_state(value == "1");
+                else if (key == "ConfidentOnFuel") id(chargerConfidentOnFuel).publish_state(value == "1");
+                else if (key == "OnReservedFuel") id(chargerOnReservedFuel).publish_state(value == "1");
+                else if (key == "EmptyFuel") id(chargerEmptyFuel).publish_state(value == "1");
+                else if (key == "BatteryFailure") id(chargerBatteryFailure).publish_state(value == "1");
+                else if (key == "ExtPwrPresent") id(chargerExtPwrPresent).publish_state(value == "1");
+                else if (key == "ThermistorPresent") id(chargerThermistorPresent).publish_state(value == "1");
+                else if (key == "BattTempCAvg") id(chargerBattTempCAvg).publish_state(atof(value.c_str()));
+                else if (key == "VBattV") id(chargerVBattV).publish_state(atof(value.c_str()));
+                else if (key == "VExtV") id(chargerVExtV).publish_state(atof(value.c_str()));
+                else if (key == "Charger_mAH") id(chargerCharger_mAH).publish_state(atof(value.c_str()));
+                else if (key == "Discharge_mAH") id(chargerDischarge_mAH).publish_state(atof(value.c_str()));
+              }
+            }
+
+            else if (command == "SetSystemMode") { // Using this command to figure out if you have testmode on or off
+              // 0: SetSystemMode
+              // 1: "TestMode must be on to use this command." OR "No options specified"
+              if (lines.size() != 2) return;
+              if (lines[1] == "No options specified") id(testMode).publish_state(true);
+              else if (lines[1] == "TestMode must be on to use this command.") id(testMode).publish_state(false);
+            }
+
+            else if (command == "GetVersion") {
+              for (auto &line : lines) {
+                size_t comma = line.find(',');
+                if (comma == std::string::npos) continue;
+
                 std::string key = line.substr(0, comma);
                 std::string value = line.substr(comma + 1);
                 trim(key);
                 trim(value);
 
-                     if (key == "ClickSounds") id(clickSounds).publish_state(value == "ON");
-                else if (key == "StealthLED") id(stealthLed).publish_state(value == "ON");
-                else if (key == "LED") id(led).publish_state(value == "ON");
-                else if (key == "AutoShutdown") id(autoShutdownEnabled).publish_state(value == "ON");
-                else if (key == "Wall Enable") id(wallEnable).publish_state(value == "ON");
-                else if (key == "Eco Mode") id(ecoMode).publish_state(value == "ON");
-                else if (key == "IntenseClean") id(intenseClean).publish_state(value == "ON");
-                else if (key == "WiFi") id(wifiOnOff).publish_state(value == "ON");
-                else if (key == "Melody Sounds") id(melodySounds).publish_state(value == "ON");
-                else if (key == "Warning Sounds") id(warningSounds).publish_state(value == "ON");
-                else if (key == "Bin Full Detect") id(binFullDetect).publish_state(value == "ON");
-              } 
-              else if (line.find("Schedule is Enabled") != std::string::npos) id(scheduleEnabled).publish_state(true);
-              else if (line.find("Schedule is Disabled") != std::string::npos) id(scheduleEnabled).publish_state(false);
+                     if (key == "Serial Number") id(robotSerial).publish_state(value.c_str());
+                else if (key == "Model") id(robotModel).publish_state(value.c_str());
+                else if (key == "Software") id(robotSoftware).publish_state(value.c_str());
+              }
             }
-          } else if (command.find("<Fast Memory>") != std::string::npos) id(uiState).publish_state("Starting...");
+
+            else if (command == "GetUserSettings") {
+              for (auto &line : lines) {
+                trim(line);
+
+                // Skip lines that start with binary/invalid chars
+                if (!line.empty() && static_cast<unsigned char>(line[0]) >= 0x80) continue;
+
+                // ---- Key,Value lines ----
+                size_t comma = line.find(',');
+                if (comma != std::string::npos) {
+                  std::string key = line.substr(0, comma);
+                  std::string value = line.substr(comma + 1);
+                  trim(key);
+                  trim(value);
+
+                       if (key == "ClickSounds") id(clickSounds).publish_state(value == "ON");
+                  else if (key == "StealthLED") id(stealthLed).publish_state(value == "ON");
+                  else if (key == "LED") id(led).publish_state(value == "ON");
+                  else if (key == "AutoShutdown") id(autoShutdownEnabled).publish_state(value == "ON");
+                  else if (key == "Wall Enable") id(wallEnable).publish_state(value == "ON");
+                  else if (key == "Eco Mode") id(ecoMode).publish_state(value == "ON");
+                  else if (key == "IntenseClean") id(intenseClean).publish_state(value == "ON");
+                  else if (key == "WiFi") id(wifiOnOff).publish_state(value == "ON");
+                  else if (key == "Melody Sounds") id(melodySounds).publish_state(value == "ON");
+                  else if (key == "Warning Sounds") id(warningSounds).publish_state(value == "ON");
+                  else if (key == "Bin Full Detect") id(binFullDetect).publish_state(value == "ON");
+                } 
+                else if (line.find("Schedule is Enabled") != std::string::npos) id(scheduleEnabled).publish_state(true);
+                else if (line.find("Schedule is Disabled") != std::string::npos) id(scheduleEnabled).publish_state(false);
+              }
+            } else if (command.find("<Fast Memory>") != std::string::npos) id(uiState).publish_state("Starting...");
 
 
 time:
@@ -584,13 +589,13 @@ switch:
     # optimistic: true
     id: testMode
     turn_on_action:
-      - uart.write: "TestMode On \n"
+      - uart.write: {id: uart_bus, data: "TestMode On \n"}
       - delay: 500ms
-      - uart.write: "SetSystemMode \n"
+      - uart.write: {id: uart_bus, data: "SetSystemMode \n"}
     turn_off_action:
-      - uart.write: "TestMode Off \n"
+      - uart.write: {id: uart_bus, data: "TestMode Off \n"}
       - delay: 500ms
-      - uart.write: "SetSystemMode \n"
+      - uart.write: {id: uart_bus, data: "SetSystemMode \n"}
     entity_category: "diagnostic"
 
   - platform: template
@@ -609,10 +614,10 @@ switch:
     optimistic: true
     id: clickSounds
     turn_on_action:
-      - uart.write: "SetUserSettings ButtonClick ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings ButtonClick ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings ButtonClick OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings ButtonClick OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -621,10 +626,10 @@ switch:
     optimistic: true
     id: stealthLed
     turn_on_action:
-      - uart.write: "SetUserSettings StealthLED ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings StealthLED ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings StealthLED OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings StealthLED OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -633,10 +638,10 @@ switch:
     optimistic: true
     id: led
     turn_on_action:
-      - uart.write: "SetUserSettings LEDEnable ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings LEDEnable ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings LEDEnable OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings LEDEnable OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -645,10 +650,10 @@ switch:
     optimistic: true
     id: autoShutdownEnabled
     turn_on_action:
-      - uart.write: "SetUserSettings AutoShutdown ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings AutoShutdown ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings AutoShutdown OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings AutoShutdown OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -657,13 +662,13 @@ switch:
     optimistic: true
     id: wallEnable
     turn_on_action:
-      - uart.write: "SetUserSettings WallEnable ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings WallEnable ON \n"}
       - delay: 100ms
-      - uart.write: "GetUserSettings \n"
+      - uart.write: {id: uart_bus, data: "GetUserSettings \n"}
     turn_off_action:
-      - uart.write: "SetUserSettings WallEnable OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings WallEnable OFF \n"}
       - delay: 100ms
-      - uart.write: "GetUserSettings \n"
+      - uart.write: {id: uart_bus, data: "GetUserSettings \n"}
     entity_category: "diagnostic"
 
   - platform: template
@@ -671,10 +676,10 @@ switch:
     optimistic: true
     id: ecoMode
     turn_on_action:
-      - uart.write: "SetUserSettings EcoMode ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings EcoMode ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings EcoMode OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings EcoMode OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -683,10 +688,10 @@ switch:
     optimistic: true
     id: intenseClean
     turn_on_action:
-      - uart.write: "SetUserSettings IntenseClean ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings IntenseClean ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings IntenseClean OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings IntenseClean OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -695,10 +700,10 @@ switch:
     optimistic: true
     id: wifiOnOff
     turn_on_action:
-      - uart.write: "SetUserSettings WiFi ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings WiFi ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings WiFi OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings WiFi OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -707,10 +712,10 @@ switch:
     optimistic: true
     id: melodySounds
     turn_on_action:
-      - uart.write: "SetUserSettings Melodies ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings Melodies ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings Melodies OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings Melodies OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -719,10 +724,10 @@ switch:
     optimistic: true
     id: warningSounds
     turn_on_action:
-      - uart.write: "SetUserSettings Warnings ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings Warnings ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings Warnings OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings Warnings OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -731,10 +736,10 @@ switch:
     optimistic: true
     id: binFullDetect
     turn_on_action:
-      - uart.write: "SetUserSettings BinFullDetect ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings BinFullDetect ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings BinFullDetect OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings BinFullDetect OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -743,10 +748,10 @@ switch:
     optimistic: true
     id: scheduleEnabled
     turn_on_action:
-      - uart.write: "SetUserSettings Schedule ON \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings Schedule ON \n"}
       - script.execute: get_user_settings
     turn_off_action:
-      - uart.write: "SetUserSettings Schedule OFF \n"
+      - uart.write: {id: uart_bus, data: "SetUserSettings Schedule OFF \n"}
       - script.execute: get_user_settings
     entity_category: "diagnostic"
 
@@ -788,7 +793,7 @@ button:
       - script.execute:
           id: play_extra_sounds
           soundid: 1
-      - uart.write: "Clean House \n"
+      - uart.write: {id: uart_bus, data: "Clean House \n"}
 
   - platform: template
     name: "Spot Clean"
@@ -797,55 +802,57 @@ button:
       - script.execute:
           id: play_extra_sounds
           soundid: 1
-      - uart.write: "Clean Spot \n"
+      - uart.write: {id: uart_bus, data: "Clean Spot \n"}
 
   - platform: template
     name: "Spot Clean (Height & Width)"
     icon: mdi:target
     on_press:
       then:
-        - uart.write: !lambda |-
-            // Convert numbers to integers
-            int w = (int) id(spot_width).state;
-            int h = (int) id(spot_height).state;
+        - uart.write:
+            id: uart_bus
+            data: !lambda |-
+                // Convert numbers to integers
+                int w = (int) id(spot_width).state;
+                int h = (int) id(spot_height).state;
 
-            std::string cmd = "Clean Spot Width " + std::to_string(w) + " Height " + std::to_string(h) + "\n";
-            id(play_extra_sounds)->execute(1);
-            return std::vector<uint8_t>(cmd.begin(), cmd.end());
+                std::string cmd = "Clean Spot Width " + std::to_string(w) + " Height " + std::to_string(h) + "\n";
+                id(play_extra_sounds)->execute(1);
+                return std::vector<uint8_t>(cmd.begin(), cmd.end());
 
   - platform: template
     name: "Stop Cleaning"
     icon: mdi:stop
     on_press:
-      - uart.write: "SetButton start \n"
+      - uart.write: {id: uart_bus, data: "SetButton start \n"}
       - delay: 1250ms
-      - uart.write: "SetButton soft \n"
+      - uart.write: {id: uart_bus, data: "SetButton soft \n"}
 
   - platform: template
     name: "Pause Cleaning"
     icon: mdi:pause
     on_press:
-      - uart.write: "SetButton start \n"
+      - uart.write: {id: uart_bus, data: "SetButton start \n"}
 
   - platform: template
     name: "Resume Cleaning"
     icon: mdi:play
     on_press:
-      - uart.write: "SetButton start \n"
+      - uart.write: {id: uart_bus, data: "SetButton start \n"}
 
   - platform: template
     name: "Send to start"
     icon: mdi:home
     on_press:
-      - uart.write: "SetButton down \n"
+      - uart.write: {id: uart_bus, data: "SetButton down \n"}
       - delay: 1250ms
-      - uart.write: "SetButton soft \n"
+      - uart.write: {id: uart_bus, data: "SetButton soft \n"}
 
   - platform: template
     name: "Locate Robot"
     icon: mdi:volume-high
     on_press:
-      - uart.write: "PlaySound SoundId 2 \n"  
+      - uart.write: {id: uart_bus, data: "PlaySound SoundId 2 \n"}
 
   - platform: template
     name: "Update status"
@@ -858,7 +865,7 @@ button:
     name: "Clear errors"
     icon: mdi:notification-clear-all
     on_press:
-      - uart.write: "GetErr clear \n"
+      - uart.write: {id: uart_bus, data: "GetErr clear \n"}
     entity_category: "diagnostic"
 
   - platform: template

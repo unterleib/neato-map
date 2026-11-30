@@ -1,5 +1,43 @@
 # Project log
 
+## 2026-11-30 (bench USB flash)
+- `esphome/bench/audio_bench_usb.yaml`: bench YAML without Wi-Fi secrets for
+  flashing from a computer over USB; Wi-Fi set afterwards with Improv.
+
+## 2026-11-30 (power from the mainboard)
+- Wiring diagram and `docs/audio.md`: the DFPlayer takes 5 V from the robot
+  mainboard's 5 V pin (same feed as the C3); MP1584/fuse moved to a fallback.
+
+## 2026-11-30 (wiring diagram)
+- `docs/images/dfplayer-wiring.svg`: ESP32-C3 + DFPlayer + speaker + 1 kOhm +
+  470 uF + MP1584 wiring diagram, shown in `docs/audio.md`.
+
+## 2026-11-30 (SD test tones)
+- `tests/sd_test_tones.py`: builds the SD folders (/01, /02, /ADVERT) with
+  numbered beep test files, so the bench and robots can be checked by ear.
+
+## 2026-11-30 (MP3 player bench test)
+- New `esphome/bench/audio_bench.yaml`: spare ESP32-C3 (or classic ESP32)
+  with the same `neato_audio.yaml`, pins and SD layout as the robots, plus
+  bench-only tests: SD file counts read back from the player (total, /01,
+  /02), player status/errors, play tune/phrase by number, next tune, advert
+  test, walk through every file. Docs: `docs/audio-bench.md`.
+
+## 2026-11-30 (MP3 player: whistled tunes and phrases)
+- New `esphome/neato_audio.yaml`: DFPlayer Mini on its own UART (TX GPIO4 via
+  1 kOhm, RX GPIO5, BUSY GPIO3). Whistle switch loops random tunes from /01,
+  phrases play as "adverts" over a running tune (/ADVERT) or from /02.
+  Volume, Talk switch, Say Something / Shut Up buttons, HA actions
+  `whistle_start`, `whistle_stop`, `say_phrase`.
+- `fang_gen2.yaml`: `uart:` is now a list and all 54 `uart.write` name
+  `id: uart_bus`. New `esphome/fang_ha.yaml` (copy of fang's `ha.yaml`, same
+  change). `neato_map/sensors/guard.yaml` use `id: !extend uart_bus`.
+  Devices with the MP3 player must load `fang_ha.yaml` instead of fang's
+  `config/comp/ha.yaml`; devices without it can keep fang's file.
+- New `homeassistant/audio_automations.yaml`: whistle on cleaning / off on dock
+  power, random phrase every 2-6 min while cleaning.
+- Docs: `docs/audio.md` (wiring, SD card layout, entities, test steps).
+
 ## 2026-11-29 (guard: turn after backing up)
 - After a cliff or bump the guard now backs up 100 mm and then turns ~45 deg
   left in place (`guard_turn_mm` 94, `guard_turn_speed` 60), so she faces

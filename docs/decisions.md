@@ -36,3 +36,9 @@ exploration is a later, separately tested step.
 | 2026-11-29 | Joystick moves only 0.4 s ahead and only with a fresh cliff reading (< 300 ms) | A stalled serial line must stop the robot, not let a long move run on blind |
 | 2026-11-29 | In drive mode, LiDAR scans only after 1.5 s without stick input | A scan pauses the cliff readings; scanning at every short stop made driving stutter |
 | 2026-11-29 | Guard recovery: back up 100 mm, then turn ~45 deg left | Owner's request; same order as the stock robot (back first, then turn). Always left for now; turning away from the tripped side can come later |
+| 2026-11-30 | MP3 player: DFPlayer Mini on its own UART of the ESP32-C3, 5 V from the battery via a buck | No extra microcontroller; the C3's 3.3 V can't supply the player at full volume |
+| 2026-11-30 | Make fang's `uart:` a list and give every `uart.write` an id (in our copies of gen2/ha.yaml) | ESPHome can't add a 2nd UART to a dict-form `uart:`; with 2 UARTs an id-less `uart.write` is ambiguous |
+| 2026-11-30 | Phrases as DFPlayer "adverts" over the tune, same files in /02 for silence | The tune resumes by itself after a phrase; no state to track on the ESP |
+| 2026-11-30 | Start/stop and phrase timing in HA automations, tune looping on the ESP | Timing is easy to change without reflashing; looping needs the player's end-of-track event |
+| 2026-11-30 | Bench test on a spare ESP32 with the unchanged audio package | The robots' C3 boards are built in; same package and pins means a bench pass carries over |
+| 2026-11-30 | DFPlayer 5 V from the robot mainboard's 5 V pin (owner's setup), not a separate buck | That 5 V already feeds the C3; a separate converter is the fallback if loud notes reset the ESP |

@@ -52,7 +52,7 @@ Format FAT32 (MBR), one partition. Copy the folders in this layout:
   continues where it was. It only works while something plays, so the same
   phrases also live in `/02`.
 - Set `tune_count` and `phrase_count` in the device YAML to the number of
-  files (defaults 4 and 20 are placeholders).
+  files (tunes: 4 placeholders; phrases: 16, see [voice-phrases.md](voice-phrases.md)).
 - MP3, 44.1 kHz, mono, 128 kbit/s is plenty.
 - On a Mac, remove hidden `._*` files after copying, or the player counts them
   as tracks: `dot_clean -m /Volumes/<CARD>` (in Terminal).
@@ -64,7 +64,7 @@ Note that fang's `ha.yaml` is replaced by this repo's `fang_ha.yaml`:
 ```yaml
 substitutions:
   tune_count: "4"
-  phrase_count: "20"
+  phrase_count: "16"
 
 packages:
   fang_base:

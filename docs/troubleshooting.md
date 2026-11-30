@@ -165,3 +165,14 @@ first install in the HA ESPHome add-on.
 If the MP3 player is silent: check 5 V at VCC, common GND, card is FAT32,
 files named as in `docs/audio.md`, speaker on SPK_1/SPK_2, Volume > 0. If
 Busy never turns on, check the BUSY wire to GPIO3.
+
+## Phrases much quieter than the tunes (2026-11-30)
+Raw TTS MP3s measured about -29 LUFS, the tunes -12.5 LUFS. Fix: run
+`tools/level_phrases.py` (compressor + gain + limiter). A single-pass ffmpeg
+`loudnorm` did not work: on clips under 3 s it left three files at -34 LUFS.
+
+## Some phrases lose the Spanish accent (2026-11-30)
+With the same voice recipe, 6 of 22 phrases came out British or American.
+A stronger accent description did not fix them by ear; they were dropped.
+Keep Spanish words in every phrase and check each file by ear before it goes
+on the card. Details in `docs/voice-phrases.md`.

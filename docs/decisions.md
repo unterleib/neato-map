@@ -42,3 +42,6 @@ exploration is a later, separately tested step.
 | 2026-11-30 | Start/stop and phrase timing in HA automations, tune looping on the ESP | Timing is easy to change without reflashing; looping needs the player's end-of-track event |
 | 2026-11-30 | Bench test on a spare ESP32 with the unchanged audio package | The robots' C3 boards are built in; same package and pins means a bench pass carries over |
 | 2026-11-30 | DFPlayer 5 V from the robot mainboard's 5 V pin (owner's setup), not a separate buck | That 5 V already feeds the C3; a separate converter is the fallback if loud notes reset the ESP |
+| 2026-11-30 | Phrases via cloud TTS (Higgsfield Qwen TTS) with a fixed recipe per robot, not a cloned voice | About 0.02 credits per phrase; the description controls accent and mood; the recipe (preset + text + seed) reproduces the same voice later |
+| 2026-11-30 | Each robot gets its own character and phrase list | Two robots saying the same lines in different voices was not wanted |
+| 2026-11-30 | Phrases leveled to the tunes' loudness (-12.5 LUFS) | Phrases interrupt the tunes, so a level jump is obvious; raw TTS was 17 dB quieter |

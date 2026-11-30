@@ -23,7 +23,8 @@ firmware into a floor map.
 - `esphome/neato_audio.yaml` – optional: DFPlayer Mini MP3 player (whistled
   tunes while cleaning, random phrases). See `docs/audio.md`; HA automations
   in `homeassistant/audio_automations.yaml`. Bench test without a robot:
-  `esphome/bench/audio_bench.yaml`, `docs/audio-bench.md`.
+  `esphome/bench/audio_bench.yaml`, `docs/audio-bench.md`. Voices and
+  phrase lists: `docs/voice-phrases.md`, leveling tool `tools/level_phrases.py`.
 - `docs/` – setup from scratch, how it works, decisions, troubleshooting, log.
   Planned autonomous exploration mode: `docs/exploration-design.md`.
   Live safety sensors (optional): `docs/live-sensors.md`.

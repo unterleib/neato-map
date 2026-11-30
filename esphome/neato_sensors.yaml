@@ -17,42 +17,43 @@
 substitutions:
   sensor_poll_interval: 500ms
 
-# No id on purpose: merges into fang's single uart_bus (see neato_map.yaml).
+# !extend adds this step to fang's uart_bus (see neato_map.yaml).
 uart:
-  debug:
-    sequence:
-      - lambda: |-
-          if (bytes.size() < 20) return;
-          std::string s(bytes.begin(), bytes.end());
-          // value after "<key>," (digital) or after "<key>,<unit>," (analog)
-          auto field = [&s](const char *key, int commas, int &out) -> bool {
-            size_t p = s.find(key);
-            if (p == std::string::npos) return false;
-            p += strlen(key);
-            for (int i = 0; i < commas; i++) {
-              p = s.find(',', p);
+  - id: !extend uart_bus
+    debug:
+      sequence:
+        - lambda: |-
+            if (bytes.size() < 20) return;
+            std::string s(bytes.begin(), bytes.end());
+            // value after "<key>," (digital) or after "<key>,<unit>," (analog)
+            auto field = [&s](const char *key, int commas, int &out) -> bool {
+              size_t p = s.find(key);
               if (p == std::string::npos) return false;
-              p++;
+              p += strlen(key);
+              for (int i = 0; i < commas; i++) {
+                p = s.find(',', p);
+                if (p == std::string::npos) return false;
+                p++;
+              }
+              out = atoi(s.c_str() + p);
+              return true;
+            };
+            int v;
+            if (s.rfind("GetAnalogSensors", 0) == 0) {
+              if (field("DropSensorLeft", 2, v))  id(drop_left).publish_state(v);
+              if (field("DropSensorRight", 2, v)) id(drop_right).publish_state(v);
+              if (field("WallSensor", 2, v))      id(wall_sensor).publish_state(v);
+              if (field("AccelerometerZ", 2, v))  id(accel_z).publish_state(v);
+              if (field("MagSensorLeft", 2, v))   id(mag_left).publish_state(v);
+              if (field("MagSensorRight", 2, v))  id(mag_right).publish_state(v);
+            } else if (s.rfind("GetDigitalSensors", 0) == 0) {
+              if (field("SNSR_LEFT_WHEEL_EXTENDED", 1, v))  id(wheel_drop_left).publish_state(v != 0);
+              if (field("SNSR_RIGHT_WHEEL_EXTENDED", 1, v)) id(wheel_drop_right).publish_state(v != 0);
+              if (field("LFRONTBIT", 1, v)) id(bump_left_front).publish_state(v != 0);
+              if (field("RFRONTBIT", 1, v)) id(bump_right_front).publish_state(v != 0);
+              if (field("LSIDEBIT", 1, v))  id(bump_left_side).publish_state(v != 0);
+              if (field("RSIDEBIT", 1, v))  id(bump_right_side).publish_state(v != 0);
             }
-            out = atoi(s.c_str() + p);
-            return true;
-          };
-          int v;
-          if (s.rfind("GetAnalogSensors", 0) == 0) {
-            if (field("DropSensorLeft", 2, v))  id(drop_left).publish_state(v);
-            if (field("DropSensorRight", 2, v)) id(drop_right).publish_state(v);
-            if (field("WallSensor", 2, v))      id(wall_sensor).publish_state(v);
-            if (field("AccelerometerZ", 2, v))  id(accel_z).publish_state(v);
-            if (field("MagSensorLeft", 2, v))   id(mag_left).publish_state(v);
-            if (field("MagSensorRight", 2, v))  id(mag_right).publish_state(v);
-          } else if (s.rfind("GetDigitalSensors", 0) == 0) {
-            if (field("SNSR_LEFT_WHEEL_EXTENDED", 1, v))  id(wheel_drop_left).publish_state(v != 0);
-            if (field("SNSR_RIGHT_WHEEL_EXTENDED", 1, v)) id(wheel_drop_right).publish_state(v != 0);
-            if (field("LFRONTBIT", 1, v)) id(bump_left_front).publish_state(v != 0);
-            if (field("RFRONTBIT", 1, v)) id(bump_right_front).publish_state(v != 0);
-            if (field("LSIDEBIT", 1, v))  id(bump_left_side).publish_state(v != 0);
-            if (field("RSIDEBIT", 1, v))  id(bump_right_side).publish_state(v != 0);
-          }
 
 globals:
   - id: sensor_poll_toggle

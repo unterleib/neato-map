@@ -25,67 +25,68 @@ udp:
   addresses:
     - ${map_host}
 
-# No id on purpose: this dict merges into fang's single uart_bus and adds a
-# second debug step that runs after fang's own parser.
+# !extend adds a second debug step to fang's uart_bus (a list since the MP3
+# player got its own UART); it runs after fang's own parser.
 uart:
-  rx_buffer_size: 8192
-  debug:
-    sequence:
-      - lambda: |-
-          static const char *HDR = "GetLDSScan";
-          if (bytes.size() < 200) return;
-          if (memcmp(bytes.data(), HDR, strlen(HDR)) != 0) return;
-          const int off = 0;   // LiDAR front offset in degrees
-          int front = 99999, left = 99999, right = 99999, back = 99999;
-          int closest = 99999, closest_ang = -1, valid = 0;
-          uint16_t dist[360] = {0};
-          std::string s(bytes.begin(), bytes.end());
-          size_t pos = 0;
-          while (pos < s.size()) {
-            size_t nl = s.find('\n', pos);
-            if (nl == std::string::npos) nl = s.size();
-            int a, d, in; unsigned e;
-            if (sscanf(s.c_str() + pos, "%d,%d,%d,%x", &a, &d, &in, &e) == 4
-                && a >= 0 && a < 360 && e == 0 && d > 60 && d < 6000) {
-              valid++;
-              dist[a] = (uint16_t) d;
-              int r = ((a - off) % 360 + 360) % 360;
-              if (d < closest) { closest = d; closest_ang = r; }
-              if (r >= 345 || r <= 15)        front = std::min(front, d);
-              else if (r >= 75 && r <= 105)   left  = std::min(left, d);
-              else if (r >= 255 && r <= 285)  right = std::min(right, d);
-              else if (r >= 165 && r <= 195)  back  = std::min(back, d);
+  - id: !extend uart_bus
+    rx_buffer_size: 8192
+    debug:
+      sequence:
+        - lambda: |-
+            static const char *HDR = "GetLDSScan";
+            if (bytes.size() < 200) return;
+            if (memcmp(bytes.data(), HDR, strlen(HDR)) != 0) return;
+            const int off = 0;   // LiDAR front offset in degrees
+            int front = 99999, left = 99999, right = 99999, back = 99999;
+            int closest = 99999, closest_ang = -1, valid = 0;
+            uint16_t dist[360] = {0};
+            std::string s(bytes.begin(), bytes.end());
+            size_t pos = 0;
+            while (pos < s.size()) {
+              size_t nl = s.find('\n', pos);
+              if (nl == std::string::npos) nl = s.size();
+              int a, d, in; unsigned e;
+              if (sscanf(s.c_str() + pos, "%d,%d,%d,%x", &a, &d, &in, &e) == 4
+                  && a >= 0 && a < 360 && e == 0 && d > 60 && d < 6000) {
+                valid++;
+                dist[a] = (uint16_t) d;
+                int r = ((a - off) % 360 + 360) % 360;
+                if (d < closest) { closest = d; closest_ang = r; }
+                if (r >= 345 || r <= 15)        front = std::min(front, d);
+                else if (r >= 75 && r <= 105)   left  = std::min(left, d);
+                else if (r >= 255 && r <= 285)  right = std::min(right, d);
+                else if (r >= 165 && r <= 195)  back  = std::min(back, d);
+              }
+              pos = nl + 1;
             }
-            pos = nl + 1;
-          }
-          if (valid < 30) return;
-          auto pub = [](esphome::sensor::Sensor *x, int v) {
-            x->publish_state(v == 99999 ? NAN : v / 10.0f);
-          };
-          pub(id(lidar_front), front);
-          pub(id(lidar_left), left);
-          pub(id(lidar_right), right);
-          pub(id(lidar_back), back);
-          pub(id(lidar_closest), closest);
-          id(lidar_closest_angle).publish_state(closest_ang);
-          id(lidar_valid).publish_state(valid);
-          id(last_scan_ms) = millis();
+            if (valid < 30) return;
+            auto pub = [](esphome::sensor::Sensor *x, int v) {
+              x->publish_state(v == 99999 ? NAN : v / 10.0f);
+            };
+            pub(id(lidar_front), front);
+            pub(id(lidar_left), left);
+            pub(id(lidar_right), right);
+            pub(id(lidar_back), back);
+            pub(id(lidar_closest), closest);
+            id(lidar_closest_angle).publish_state(closest_ang);
+            id(lidar_valid).publish_state(valid);
+            id(last_scan_ms) = millis();
 
-          // ---- raw scan to the Neato Map add-on (format: see protocol.py) ----
-          if (!id(map_stream).state) return;
-          const std::string robot = "${name}";
-          std::vector<uint8_t> pkt;
-          pkt.reserve(32 + robot.size() + 720);
-          pkt.insert(pkt.end(), {'N', 'M', 'P', '1'});
-          pkt.push_back((uint8_t) std::min<size_t>(robot.size(), 32));
-          pkt.insert(pkt.end(), robot.begin(), robot.begin() + std::min<size_t>(robot.size(), 32));
-          pkt.push_back(0);                       // flags: no pose, no odometry yet
-          pkt.insert(pkt.end(), 20, 0);           // pose (12) + odometry (8)
-          for (int i = 0; i < 360; i++) {
-            pkt.push_back(dist[i] & 0xFF);
-            pkt.push_back(dist[i] >> 8);
-          }
-          id(map_udp).send_packet(pkt);
+            // ---- raw scan to the Neato Map add-on (format: see protocol.py) ----
+            if (!id(map_stream).state) return;
+            const std::string robot = "${name}";
+            std::vector<uint8_t> pkt;
+            pkt.reserve(32 + robot.size() + 720);
+            pkt.insert(pkt.end(), {'N', 'M', 'P', '1'});
+            pkt.push_back((uint8_t) std::min<size_t>(robot.size(), 32));
+            pkt.insert(pkt.end(), robot.begin(), robot.begin() + std::min<size_t>(robot.size(), 32));
+            pkt.push_back(0);                       // flags: no pose, no odometry yet
+            pkt.insert(pkt.end(), 20, 0);           // pose (12) + odometry (8)
+            for (int i = 0; i < 360; i++) {
+              pkt.push_back(dist[i] & 0xFF);
+              pkt.push_back(dist[i] >> 8);
+            }
+            id(map_udp).send_packet(pkt);
 
 # Never run. Having a udp.write action makes ESPHome open the send socket,
 # which send_packet() in the parser above needs.

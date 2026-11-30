@@ -1,0 +1,162 @@
+# neato-map ESPHome package: DFPlayer Mini MP3 player (whistled tunes + phrases).
+#
+# Wiring and SD card layout: docs/audio.md. Needs fang_gen2.yaml AND
+# fang_ha.yaml from this repo (they give every fang uart.write an id, so this
+# second UART does not clash with fang's uart_bus).
+#
+# Needs the `name` substitution. Optional (set in the device YAML):
+#   tune_count:   number of tunes in /01 on the SD card (001.mp3 ..)
+#   phrase_count: number of phrases in /ADVERT (0001.mp3 ..) and /02 (001.mp3 ..)
+#   audio_tx / audio_rx / audio_busy: GPIO numbers (default 4 / 5 / 3)
+#
+# Home Assistant actions (for automations, see docs/audio.md):
+#   esphome.<name>_whistle_start    start the tune loop
+#   esphome.<name>_whistle_stop     stop everything
+#   esphome.<name>_say_phrase  n:   phrase n, or 0 for a random one
+#
+# How it plays: a tune from /01 loops (next random tune when one ends). A phrase
+# while a tune plays is sent as an "advert" (/ADVERT): the tune pauses, the
+# phrase plays, the tune resumes where it was. With no tune playing the same
+# phrase is played from /02.
+
+substitutions:
+  tune_count: "4"
+  phrase_count: "20"
+  audio_tx: "4"
+  audio_rx: "5"
+  audio_busy: "3"
+
+uart:
+  - id: uart_dfplayer
+    tx_pin: ${audio_tx}         # -> 1 kOhm -> DFPlayer RX
+    rx_pin: ${audio_rx}         # <- DFPlayer TX
+    baud_rate: 9600
+
+dfplayer:
+  id: dfp
+  uart_id: uart_dfplayer
+  on_finished_playback:
+    then:
+      # also fires after a phrase from /02; only loop while the whistle is on
+      - delay: 500ms
+      - if:
+          condition:
+            and:
+              - switch.is_on: audio_whistle
+              - binary_sensor.is_off: audio_busy
+          then:
+            - script.execute: audio_play_tune
+
+esphome:
+  on_boot:
+    - priority: -200
+      then:
+        - delay: 3s               # the DFPlayer needs ~1-2 s to read the card
+        - dfplayer.set_volume: !lambda 'return (int) id(audio_volume).state;'
+
+api:
+  actions:
+    - action: whistle_start
+      then:
+        - switch.turn_on: audio_whistle
+    - action: whistle_stop
+      then:
+        - switch.turn_off: audio_whistle
+    - action: say_phrase
+      variables:
+        n: int
+      then:
+        - script.execute:
+            id: audio_say
+            n: !lambda 'return n;'
+
+binary_sensor:
+  - platform: gpio
+    id: audio_busy
+    name: "mp3_busy_${name}"
+    entity_category: diagnostic
+    pin:
+      number: ${audio_busy}
+      inverted: true            # BUSY is low while playing
+      mode:
+        input: true
+        pullup: true
+
+switch:
+  - platform: template
+    id: audio_whistle
+    name: "whistle_${name}"
+    icon: mdi:music-note
+    optimistic: true
+    restore_mode: ALWAYS_OFF    # HA starts it when the robot leaves the dock
+    on_turn_on:
+      - script.execute: audio_play_tune
+    on_turn_off:
+      - dfplayer.stop
+  - platform: template
+    id: audio_talk
+    name: "talk_${name}"
+    icon: mdi:account-voice
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+number:
+  - platform: template
+    id: audio_volume
+    name: "volume_${name}"
+    icon: mdi:volume-high
+    min_value: 0
+    max_value: 30               # DFPlayer range
+    step: 1
+    initial_value: 20
+    restore_value: true
+    optimistic: true
+    on_value:
+      - dfplayer.set_volume: !lambda 'return (int) x;'
+
+button:
+  - platform: template
+    name: "say_something_${name}"
+    icon: mdi:comment-quote
+    on_press:
+      - script.execute:
+          id: audio_say
+          n: 0
+  - platform: template
+    name: "shut_up_${name}"
+    icon: mdi:volume-off
+    on_press:
+      - switch.turn_off: audio_whistle
+      - dfplayer.stop
+
+script:
+  - id: audio_play_tune
+    mode: restart
+    then:
+      - dfplayer.play_folder:
+          folder: 1
+          file: !lambda 'return 1 + (int)(random_uint32() % ${tune_count});'
+
+  - id: audio_say
+    mode: single
+    parameters:
+      n: int
+    then:
+      - if:
+          condition:
+            switch.is_on: audio_talk
+          then:
+            - lambda: |-
+                int k = n;
+                if (k < 1 || k > ${phrase_count}) k = 1 + (int)(random_uint32() % ${phrase_count});
+                if (id(audio_busy).state) {
+                  // tune playing: "advert" (cmd 0x13, /ADVERT/000k.mp3) pauses
+                  // it, plays the phrase, then the tune resumes
+                  uint8_t hi = (k >> 8) & 0xFF, lo = k & 0xFF;
+                  uint16_t cs = (uint16_t)(0 - (0xFF + 0x06 + 0x13 + 0x00 + hi + lo));
+                  const uint8_t f[10] = {0x7E, 0xFF, 0x06, 0x13, 0x00, hi, lo,
+                                         (uint8_t)(cs >> 8), (uint8_t)(cs & 0xFF), 0xEF};
+                  id(uart_dfplayer).write_array(f, 10);
+                } else {
+                  id(dfp).play_folder(2, k);   // nothing playing: /02/00k.mp3
+                }

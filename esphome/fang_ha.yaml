@@ -1,0 +1,46 @@
+# Copy of fang config/comp/ha.yaml (MIT, (c) Philip Magyar), from the
+# QuentinRillet/fang fix/esphome-2026.9-set-timezone branch (5390144). Only
+# change (neato-map): every uart.write names `id: uart_bus`, so a second UART
+# (the MP3 player, neato_audio.yaml) can exist. Drop once fang does this.
+substitutions:
+  time_platform: homeassistant
+
+wifi:
+  ssid: ${wifi_ssid}
+  password: ${wifi_password}
+
+api:
+  encryption:
+    key: ${ha_encryption_key}
+
+  actions:
+    - action: send_cmd
+      variables:
+        command: string
+      then:
+        - uart.write:
+            id: uart_bus
+            data: !lambda |-
+                // Convert to std::string
+                std::string s = command;
+
+                // IMPORTANT: keep newline exactly like YAML version
+                if (s.empty() || s.back() != '\n')
+                  s += "\n";
+
+                // convert string → vector<uint8_t>
+                return std::vector<uint8_t>(s.begin(), s.end());
+
+    - action: play_sound
+      variables:
+        soundid: int
+      then:
+        - uart.write:
+            id: uart_bus
+            data: !lambda |-
+                // Create std::string
+                std::string s = "PlaySound SoundId " + std::to_string(soundid) + "\n";
+                // convert string → vector<uint8_t>
+                return std::vector<uint8_t>(s.begin(), s.end());
+
+

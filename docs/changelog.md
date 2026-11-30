@@ -1,5 +1,20 @@
 # Project log
 
+## 2026-11-30 (MP3 player: whistled tunes and phrases)
+- New `esphome/neato_audio.yaml`: DFPlayer Mini on its own UART (TX GPIO4 via
+  1 kOhm, RX GPIO5, BUSY GPIO3). Whistle switch loops random tunes from /01,
+  phrases play as "adverts" over a running tune (/ADVERT) or from /02.
+  Volume, Talk switch, Say Something / Shut Up buttons, HA actions
+  `whistle_start`, `whistle_stop`, `say_phrase`.
+- `fang_gen2.yaml`: `uart:` is now a list and all 54 `uart.write` name
+  `id: uart_bus`. New `esphome/fang_ha.yaml` (copy of fang's `ha.yaml`, same
+  change). `neato_map/sensors/guard.yaml` use `id: !extend uart_bus`.
+  Devices with the MP3 player must load `fang_ha.yaml` instead of fang's
+  `config/comp/ha.yaml`; devices without it can keep fang's file.
+- New `homeassistant/audio_automations.yaml`: whistle on cleaning / off on dock
+  power, random phrase every 2-6 min while cleaning.
+- Docs: `docs/audio.md` (wiring, SD card layout, entities, test steps).
+
 ## 2026-11-29 (guard: turn after backing up)
 - After a cliff or bump the guard now backs up 100 mm and then turns ~45 deg
   left in place (`guard_turn_mm` 94, `guard_turn_speed` 60), so she faces

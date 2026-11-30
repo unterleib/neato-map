@@ -16,8 +16,13 @@ firmware into a floor map.
   scans over UDP to the add-on.
 - `esphome/neato_drive.yaml` – optional ESPHome package: a manual drive pad
   (drive mode switch plus short-step buttons) for mapping without vacuuming.
-- `esphome/fang_gen2.yaml` – copy of fang's `config/comp/gen2.yaml` with one
-  change: no per-line logging of LiDAR scans (that froze the ESP ~4 s per scan).
+- `esphome/fang_gen2.yaml` – copy of fang's `config/comp/gen2.yaml`: no per-line
+  logging of LiDAR scans (that froze the ESP ~4 s per scan), and `uart:` as a
+  list with ids so a second UART can be added. `esphome/fang_ha.yaml` – fang's
+  `ha.yaml` with the same uart ids.
+- `esphome/neato_audio.yaml` – optional: DFPlayer Mini MP3 player (whistled
+  tunes while cleaning, random phrases). See `docs/audio.md`; HA automations
+  in `homeassistant/audio_automations.yaml`.
 - `docs/` – setup from scratch, how it works, decisions, troubleshooting, log.
   Planned autonomous exploration mode: `docs/exploration-design.md`.
   Live safety sensors (optional): `docs/live-sensors.md`.

@@ -146,3 +146,22 @@ Safe, but the robot moved a bit, stopped, waited, moved again. Log: the
 ran between the moves. Each tiny stop counted as "standing still", a scan
 started, the cliff readings paused for its ~0.5-1 s, and the freshness gate
 held the next move back. Fix (v3.1): scans only after 1.5 s with no stick input.
+
+## Second UART for the MP3 player (2026-11-30)
+Tried and failed (ESPHome 2026.11.1, `esphome config`):
+1. Package with `uart: [- id: uart_dfplayer ...]` next to fang's dict-form
+   `uart:` -> the list replaced fang's bus, `uart_bus` disappeared.
+2. `- id: !extend uart_bus` while fang's `uart:` is a dict -> "Source for
+   extension ... not found" (seen earlier).
+3. fang's `uart:` as a list + 2nd UART -> "Too many candidates found for 'id'
+   type 'uart::UARTComponent'" on every `uart.write` without an id (54 in
+   gen2.yaml, 2 in fang's ha.yaml).
+Works: list form + `id: uart_bus` on every write (our `fang_gen2.yaml` and
+`fang_ha.yaml`), packages use `!extend`. The debug parsers still run in
+package order (fang, LiDAR, sensors, guard). A full compile could not be run
+in the cloud session (PlatformIO registry blocked); it is compiled on the
+first install in the HA ESPHome add-on.
+
+If the MP3 player is silent: check 5 V at VCC, common GND, card is FAT32,
+files named as in `docs/audio.md`, speaker on SPK_1/SPK_2, Volume > 0. If
+Busy never turns on, check the BUSY wire to GPIO3.

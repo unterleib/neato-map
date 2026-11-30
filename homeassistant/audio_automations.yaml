@@ -1,0 +1,62 @@
+# Home Assistant automations for the MP3 player (esphome/neato_audio.yaml).
+# WHERE: HA > Settings > Automations > Create automation > three dots >
+#        Edit in YAML, paste ONE automation (without the leading "- "), Save.
+# Replace vacuum1 / vacuum2 with your ESPHome device names (one line each).
+# The robot's ESPHome device name must equal the part after "vacuum." and
+# before "_ext_power_present", which is fang's default.
+
+# 1) Whistle while cleaning, stop on the dock.
+- alias: "Neatos - Whistle while cleaning"
+  mode: queued
+  triggers:
+    - trigger: state
+      entity_id: [vacuum.vacuum1, vacuum.vacuum2]
+      to: cleaning
+      id: start
+    - trigger: state
+      entity_id: [binary_sensor.vacuum1_ext_power_present, binary_sensor.vacuum2_ext_power_present]
+      to: "on"          # dock power back = on the dock
+      id: stop
+    - trigger: state
+      entity_id: [vacuum.vacuum1, vacuum.vacuum2]
+      to: [docked, idle, paused, error]
+      id: stop
+  variables:
+    robot: "{{ trigger.entity_id.split('.')[1] | replace('_ext_power_present', '') }}"
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: start
+          sequence:
+            - action: "esphome.{{ robot }}_whistle_start"
+      default:
+        - action: "esphome.{{ robot }}_whistle_stop"
+
+# 2) A random grumpy phrase every 2-6 min while cleaning.
+- alias: "Neatos - Grumpy phrases while cleaning"
+  mode: parallel        # one loop per robot
+  max: 4
+  triggers:
+    - trigger: state
+      entity_id: [vacuum.vacuum1, vacuum.vacuum2]
+      to: cleaning
+      for: "00:00:30"
+  variables:
+    robot: "{{ trigger.entity_id.split('.')[1] }}"
+    vac: "{{ trigger.entity_id }}"
+  actions:
+    - repeat:
+        while:
+          - condition: template
+            value_template: "{{ is_state(vac, 'cleaning') }}"
+        sequence:
+          - delay:
+              seconds: "{{ range(120, 361) | random }}"
+          - if:
+              - condition: template
+                value_template: "{{ is_state(vac, 'cleaning') }}"
+            then:
+              - action: "esphome.{{ robot }}_say_phrase"
+                data:
+                  n: 0          # 0 = random phrase

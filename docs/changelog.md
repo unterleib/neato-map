@@ -1,5 +1,15 @@
 # Project log
 
+## 2026-11-30 (voices and phrases)
+- New `docs/voice-phrases.md`: one character per robot (vacuum1 grumpy and
+  deadpan, vacuum2 cheerful with feisty jabs), the exact TTS voice recipes
+  (Higgsfield `qwen_audio_tts`, preset voice + description + seed), both
+  16-phrase lists and what was tried and dropped.
+- New `tools/level_phrases.py`: levels raw TTS MP3s to the tune loudness
+  (-12.5 LUFS target) and writes the `/02` + `/ADVERT` SD layout.
+- `phrase_count` 20 -> 16 in `esphome/neato_audio.yaml`, both bench YAMLs and
+  `docs/audio.md`. Tested on the bench with the vacuum1 set.
+
 ## 2026-11-30 (bench USB flash)
 - `esphome/bench/audio_bench_usb.yaml`: bench YAML without Wi-Fi secrets for
   flashing from a computer over USB; Wi-Fi set afterwards with Improv.

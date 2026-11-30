@@ -9,7 +9,7 @@
 substitutions:
   name: audiobench
   tune_count: "4"           # files in /01 (match your card)
-  phrase_count: "20"        # files in /02 and /ADVERT (match your card)
+  phrase_count: "16"        # files in /02 and /ADVERT (match your card)
   # Same pins as the robots (ESP32-C3). On a classic ESP32 devkit use
   # audio_tx "17", audio_rx "16", audio_busy "4" and change esp32: below.
   audio_tx: "4"

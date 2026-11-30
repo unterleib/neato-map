@@ -21,7 +21,7 @@
 
 substitutions:
   tune_count: "4"
-  phrase_count: "20"
+  phrase_count: "16"
   audio_tx: "4"
   audio_rx: "5"
   audio_busy: "3"

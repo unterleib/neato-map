@@ -9,16 +9,19 @@ for its USB-C. The DFPlayer goes on the **opposite side**, the same way: its
 microSD edge faces the side wall, and a slot in the wall lets you swap the
 card without opening the robot.
 
-- `dfplayer_sd_bracket.stl` / `.step`: L bracket, 26 x 30 x 18, modelled in
+- `dfplayer_sd_bracket.stl` / `.step`: L bracket, 26 x 30 x 30, modelled in
   SolidCraft (design file `dfplayer_sd_bracket.sc`).
-  - wall plate 1.5 thick, 30 x 18, glued to the inside of the side wall;
-    card window 15 x 6 (the card passes through it)
-  - shelf 24.5 x 24 x 2; the window spans 0-6 above the shelf top, so the
-    card lines up whichever board side the socket is on
+  - wall plate 1.5 thick, 30 x 30, glued to the inside of the side wall;
+    card window 15 x 9 (the card passes through it)
+  - shelf 24.5 x 24 x 2 with a pedestal 16 x 12 x 11 in the middle: the
+    module comes with header pins soldered on, so it sits on the pedestal
+    and the two pin rows hang down on either side (2.5 mm clear of the shelf)
+  - the window spans 8-17 above the shelf top, so the card lines up whichever
+    board side the socket is on
   - two gussets under the shelf
   - print: wall plate flat on the bed, no supports, PETG or PLA, 0.2 layers
-- Board: lay the DFPlayer flat on the shelf with foam tape, SD edge against
-  the wall plate. Solder the wires on the top side, no header pins underneath.
+- Board: foam tape on the pedestal, SD edge against the wall plate. Solder
+  the wires to the header pins (or use short Dupont leads bent sideways).
 - Slot: `sd_slot_drill_template.pdf` (print 100 %, check the 50 mm bar).
   Slot 14 x 3: two 3 mm pilot holes 11 apart, joined with a needle file.
   Mark the height from the inside first (card centre with the board on the

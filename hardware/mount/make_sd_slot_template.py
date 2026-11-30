@@ -33,8 +33,8 @@ c.setFont("Helvetica",8.5)
 t=["1. Centre punch the two small circles, drill 3 mm (pilot holes 11 mm apart).",
    "2. Join them with a 3 mm bit (wiggle) or a needle file to the solid outline.",
    "3. Deburr inside and out. Test-fit an SD card: it must pass without touching.",
-   "Height: slot centre = card centre. Put the DFPlayer on its shelf, hold the",
-   "bracket against the wall and mark the card centre from inside first."]
+   "Height: slot centre = card centre. Put the DFPlayer on its pedestal, hold",
+   "the bracket against the wall and mark the card centre from inside first."]
 for i,s in enumerate(t): c.drawString(cx+30*mm,cy+3*mm-i*4.2*mm,s)
 # B: microSD check
 bx,by=30*mm,H-127*mm
@@ -56,7 +56,7 @@ c.drawString(sx+36*mm,sy+6*mm,"wall ~2.5-3 mm (measure)")
 c.drawString(sx+36*mm,sy+1*mm,"card latched: outer end ~flush with the outside of the wall")
 c.drawString(sx+36*mm,sy-4*mm,"push with a fingernail/toothpick to release (push-push socket)")
 c.drawString(sx+36*mm,sy-9*mm,"board SD edge 1 mm from the inside of the wall (bracket stop)")
-c.drawString(sx+36*mm,sy-14*mm,"no header pins under the board: solder wires on the top side")
+c.drawString(sx+36*mm,sy-14*mm,"board sits on an 11 mm pedestal; header pins hang down beside it")
 c.setFont("Helvetica-Oblique",8)
 c.drawString(20*mm,22*mm,"Uncertain until checked on the robot: wall thickness and how far the latched card sticks out of the socket. If the card sits too deep, file the")
 c.drawString(20*mm,18*mm,"bracket stop 1 mm shorter. Alternative: a microSD extension cable (flex, TF male to TF female) lets the slot sit anywhere.")

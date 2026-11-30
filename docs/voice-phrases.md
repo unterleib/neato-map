@@ -108,6 +108,10 @@ device YAML (and in the bench YAML when testing there).
   without `language: en`) sounded worse, so they were dropped. Phrases with
   many plain English words are the most likely to lose the accent; keep some
   Spanish words in every line.
+- vacuum2's set also drifts toward plain English accent in some phrases.
+  Accepted by the owner as is (reads as a younger, second-generation
+  character). If you want it stronger, regenerate single phrases one at a
+  time and check each by ear.
 - A phrase about a pet was dropped (no pets in the house). Write phrases that
   fit the home.
 - MP3 download links from the TTS service could not be fetched from the

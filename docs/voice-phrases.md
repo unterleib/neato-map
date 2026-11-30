@@ -5,6 +5,9 @@ DFPlayer SD card (`/02/NNN.mp3` and the same files as `/ADVERT/0NNN.mp3`,
 see [audio.md](audio.md)). They are made once with a cloud TTS service and
 then leveled locally; nothing runs on the robot except playback.
 
+The MP3s themselves are **not** in this repo (no audio files are, see
+`.gitignore`). Only the texts and recipes are, so anyone can make their own.
+
 ## Characters
 
 | Robot | Character | Phrases |

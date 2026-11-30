@@ -2,3 +2,10 @@ __pycache__/
 *.pyc
 *.png
 !neato_map/icon.png
+
+# Audio files never go in the repo (rights). Generate test tones with tests/sd_test_tones.py.
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.flac

@@ -1,5 +1,9 @@
 # Project log
 
+## 2026-11-30 (SD test tones)
+- `tests/sd_test_tones.py`: builds the SD folders (/01, /02, /ADVERT) with
+  numbered beep test files, so the bench and robots can be checked by ear.
+
 ## 2026-11-30 (MP3 player bench test)
 - New `esphome/bench/audio_bench.yaml`: spare ESP32-C3 (or classic ESP32)
   with the same `neato_audio.yaml`, pins and SD layout as the robots, plus

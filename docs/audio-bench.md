@@ -33,6 +33,10 @@ Same as `docs/audio.md`, only the power source differs:
   the ESP.
 
 ## Steps
+Test card with beep tones (tune N = N beeps, phrase N = N quick beeps):
+`python3 tests/sd_test_tones.py <out_dir> [tunes] [phrases]` (numpy + ffmpeg),
+then copy the folders inside `<out_dir>` to the card.
+
 1. **SD card (on your computer):** FAT32, folders `/01/001.mp3 ...`,
    `/02/001.mp3 ...`, `/ADVERT/0001.mp3 ...` (see `docs/audio.md`). Any MP3s
    work for the test; on a Mac run `dot_clean -m /Volumes/<CARD>`.

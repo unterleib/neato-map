@@ -88,3 +88,18 @@ pose estimates (wheel odometry or `GetRobotPos`) or line fitting of walls.
 Before 0.1.8 a restart reset the pose to the origin on the next scan. Fix:
 dock the robot, clear the map (`reset_maps` true, restart, false), start the
 next run from the dock. From 0.1.8 on restarts keep the pose.
+
+## Part sizes from photos
+Estimating the speaker from a photo with a keyboard as scale gave about
+55 mm; the tape said 40.3 x 28.3 x 9.5. Perspective (object closer to the
+camera than the reference) makes it look bigger. Always measure with a tape
+or calipers before modelling.
+
+## SolidCraft (MCP) cannot export to an arbitrary folder
+The SolidCraft MCP server only writes to its recovery folder
+(`~/Library/Application Support/SolidCraft/recovery`) unless the server is
+started with `--allow-path DIR`; restarting the app with that flag does not
+help. Workaround: export there and copy the files out
+(`cp ~/Library/Application\ Support/SolidCraft/recovery/<part>.* <dest>/`).
+The app's control port needs it started with
+`open -a SolidCraft --args --control 7878`.

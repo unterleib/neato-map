@@ -1,5 +1,13 @@
 # Project log
 
+## 2026-11-30 (audio add-on mounting)
+- Added `docs/mounting.md` and `hardware/mount/`: DFPlayer bracket (SolidCraft,
+  STL/STEP/.sc) that puts the microSD edge against the side wall, a 1:1 drill
+  template for a 14 x 3 SD slot (+ its generator script), and the existing
+  speaker cradle and grille template.
+- Speaker measured at 40.3 x 28.3 x 9.5; the existing cradle fits, so no new
+  speaker part. A size estimate from a photo (about 55 mm) was wrong.
+
 ## 2026-11-29 (README illustration)
 - Added `docs/images/neato-map-overview.svg`, a hand-drawn SVG overview shown
   at the top of the README: robot LiDAR, ESP32-C3 on UART, UDP to the add-on,

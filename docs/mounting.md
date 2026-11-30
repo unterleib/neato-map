@@ -44,6 +44,11 @@ from a 7" display.
 - Grille: `speaker_grille_template.pdf`, 33 x 3 mm holes inside the speaker
   outline. Tape to the inside of the cover, centre punch, drill from inside
   with a backing block.
+- Grille from the outside: `speaker_grille_outside_template.pdf`, 27 x 3 mm
+  holes in a hex pattern inside the cone area. Drill one 2 mm pilot from the
+  inside at the cone centre, pin the template's centre to it on the outside,
+  tape, punch, drill 2 then 3 mm. Generator:
+  `python3 hardware/mount/make_speaker_grille_outside.py out.pdf`.
 - Wiring: speaker to DFPlayer SPK_1 / SPK_2, never to GND.
 
 ## Regenerating the files

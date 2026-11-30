@@ -7,6 +7,8 @@
   speaker cradle and grille template.
 - Speaker measured at 40.3 x 28.3 x 9.5; the existing cradle fits, so no new
   speaker part. A size estimate from a photo (about 55 mm) was wrong.
+- Speaker grille template for the outside of the shell (27 x 3 mm holes),
+  aligned on a 2 mm pilot drilled from the inside.
 
 ## 2026-11-29 (README illustration)
 - Added `docs/images/neato-map-overview.svg`, a hand-drawn SVG overview shown

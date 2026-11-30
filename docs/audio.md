@@ -12,8 +12,8 @@ Test it on the table first with a spare ESP32: `docs/audio-bench.md`.
 ## Parts (per robot)
 - DFPlayer Mini (YX5200 or compatible) + microSD card (1-32 GB)
 - Speaker 4-8 Ohm, max 3 W (mount: speaker cradle, see the project notes)
-- MP1584 buck module set to 5.0 V
-- 1 kOhm resistor, 470 uF / 16 V electrolytic capacitor, 1 A inline fuse
+- 1 kOhm resistor, 470 uF / 16 V electrolytic capacitor
+- 5 V comes from the robot mainboard's 5 V pin (the same feed as the C3)
 
 ## Wiring
 
@@ -21,10 +21,8 @@ Test it on the table first with a spare ESP32: `docs/audio-bench.md`.
 
 | From | To | Note |
 |---|---|---|
-| Robot battery + | 1 A fuse -> MP1584 IN+ | battery is ~14.4 V nominal, up to ~16.8 V |
-| Robot battery - | MP1584 IN- | |
-| MP1584 OUT+ (5.0 V) | DFPlayer VCC | set 5.0 V with a multimeter **before** connecting |
-| MP1584 OUT- | DFPlayer GND **and** ESP32-C3 GND | common ground is required |
+| Robot mainboard 5 V | DFPlayer VCC | same 5 V feed the ESP32-C3 already uses |
+| Robot mainboard GND | DFPlayer GND **and** ESP32-C3 GND | common ground is required |
 | ESP32-C3 GPIO4 (TX) | 1 kOhm -> DFPlayer RX | resistor cuts noise/hum and limits current |
 | ESP32-C3 GPIO5 (RX) | DFPlayer TX | DFPlayer logic is 3.3 V, safe for the C3 |
 | ESP32-C3 GPIO3 | DFPlayer BUSY | low while playing |
@@ -36,7 +34,9 @@ kept for I2C (planned VL53L0X); GPIO2/8/9 are strapping pins. Pins can be
 changed with the `audio_tx`, `audio_rx`, `audio_busy` substitutions.
 
 Power the DFPlayer from 5 V, not from the C3's 3.3 V pin: at full volume it
-draws several hundred mA and would brown out the ESP.
+draws peaks of ~0.5 A. If the ESP resets on loud notes, lower the volume, check
+the 470 uF capacitor, or give the player its own 5 V converter (e.g. MP1584 from
+the battery, with a 1 A fuse).
 
 ## SD card
 Format FAT32 (MBR), one partition. Copy the folders in this layout:

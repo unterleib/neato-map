@@ -1,5 +1,9 @@
 # Project log
 
+## 2026-11-30 (power from the mainboard)
+- Wiring diagram and `docs/audio.md`: the DFPlayer takes 5 V from the robot
+  mainboard's 5 V pin (same feed as the C3); MP1584/fuse moved to a fallback.
+
 ## 2026-11-30 (wiring diagram)
 - `docs/images/dfplayer-wiring.svg`: ESP32-C3 + DFPlayer + speaker + 1 kOhm +
   470 uF + MP1584 wiring diagram, shown in `docs/audio.md`.

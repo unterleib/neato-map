@@ -28,9 +28,8 @@ Same as `docs/audio.md`, only the power source differs:
 5 V, pick one:
 - **A, quick:** the devkit's `5V` (VBUS) pin while it runs from USB. Fine up to
   medium volume; at full volume the USB port may brown out.
-- **B, like the robot:** a 12-16 V supply (or a 4S battery) -> 1 A fuse ->
-  MP1584 set to 5.0 V -> DFPlayer VCC. Tests the converter too. Common GND with
-  the ESP.
+- **B, more current:** a separate 5 V supply (1 A or more) -> DFPlayer VCC,
+  common GND with the ESP.
 
 ## Steps
 Test card with beep tones (tune N = N beeps, phrase N = N quick beeps):

@@ -1,5 +1,9 @@
 # Project log
 
+## 2026-11-30 (bench USB flash)
+- `esphome/bench/audio_bench_usb.yaml`: bench YAML without Wi-Fi secrets for
+  flashing from a computer over USB; Wi-Fi set afterwards with Improv.
+
 ## 2026-11-30 (power from the mainboard)
 - Wiring diagram and `docs/audio.md`: the DFPlayer takes 5 V from the robot
   mainboard's 5 V pin (same feed as the C3); MP1584/fuse moved to a fallback.

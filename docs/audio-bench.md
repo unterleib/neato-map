@@ -45,6 +45,10 @@ then copy the folders inside `<out_dir>` to the card.
 3. **First flash (USB):** Install > Manual download > Factory format. Open
    https://web.esphome.io in Chrome or Edge, plug the board in by USB,
    Connect, Install, choose the downloaded file. Later installs go over Wi-Fi.
+   Or from a Mac/PC shell: `esphome/bench/audio_bench_usb.yaml` (set `<USER>`)
+   with `pip install esphome` then `esphome run audio_bench_usb.yaml`; it has
+   no Wi-Fi inside, set it afterwards at https://web.esphome.io > Connect >
+   Configure Wi-Fi (Improv).
 4. **Adopt (HA):** Settings > Devices & services: the new ESPHome device shows
    up as discovered; click Configure / Submit.
 5. **Test (HA device page "Audio Bench"):**

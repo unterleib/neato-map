@@ -1,5 +1,9 @@
 # Project log
 
+## 2026-11-30 (wiring diagram)
+- `docs/images/dfplayer-wiring.svg`: ESP32-C3 + DFPlayer + speaker + 1 kOhm +
+  470 uF + MP1584 wiring diagram, shown in `docs/audio.md`.
+
 ## 2026-11-30 (SD test tones)
 - `tests/sd_test_tones.py`: builds the SD folders (/01, /02, /ADVERT) with
   numbered beep test files, so the bench and robots can be checked by ear.

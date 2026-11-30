@@ -17,6 +17,8 @@ Test it on the table first with a spare ESP32: `docs/audio-bench.md`.
 
 ## Wiring
 
+![DFPlayer wiring](images/dfplayer-wiring.svg)
+
 | From | To | Note |
 |---|---|---|
 | Robot battery + | 1 A fuse -> MP1584 IN+ | battery is ~14.4 V nominal, up to ~16.8 V |

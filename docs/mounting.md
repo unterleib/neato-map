@@ -34,6 +34,29 @@ card without opening the robot.
 - Alternative if the slot is awkward: a flex microSD extension (TF male to TF
   female) lets the slot sit anywhere.
 
+## Option 2: both boards in one compartment (carrier block)
+
+![Compartment layout](images/compartment_layout.png)
+
+A compartment 43 wide x 28 deep x 43 high takes the ESP32-C3, the DFPlayer
+and the buck converter in one printed carrier,
+`hardware/mount/audio_compartment_carrier.{stl,step,sc}` (SolidCraft):
+
+- floor 42 x 27 x 2, two side plates 40 x 1.6 x 28, a shelf at 28-30 with a
+  30 x 4 wire slot. Outside 42 x 27 x 30, so 0.5 play in the compartment.
+- ESP taped (foam tape) to one plate, parts facing in; DFPlayer taped to the
+  other, header pins facing in. Both boards lengthwise along the 43 mm width.
+- Gap between the pin tips and the ESP parts is about 4.5: solder the
+  wires straight to the pins, no Dupont plugs.
+- Buck converter and the 470 uF capacitor lie on the shelf (13 free above;
+  shelf fits a module up to 40 x 23). The 27 mm ends stay open for USB-C,
+  the speaker leads and the robot cable. Turn the DFPlayer so its SD edge
+  faces the open end next to the outer wall if the card should stay
+  reachable through a side slot.
+- Print standing on the floor, no supports.
+- Wire list and section: `docs/images/compartment_layout.png`; electrical
+  diagram: `docs/power-wiring.md`.
+
 ## Speaker
 
 Speaker: boxed 4-8 Ohm oval speaker, 40.3 x 28.3 x 9.5 (measured), harvested

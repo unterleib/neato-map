@@ -18,8 +18,11 @@ card without opening the robot.
     and the two pin rows hang down on either side (2.5 mm clear of the shelf)
   - the window spans 8-17 above the shelf top, so the card lines up whichever
     board side the socket is on
-  - two gussets under the shelf
-  - print: wall plate flat on the bed, no supports, PETG or PLA, 0.2 layers
+  - two gussets on top of the shelf, outside the header pins (v3: moved
+    from under the shelf so it prints without supports)
+  - print standing on the shelf's underside: plate, pedestal and gussets
+    all grow straight up; only the top of the card window is a 15 mm bridge.
+    No supports. PETG or PLA, 0.2 layers
 - Board: foam tape on the pedestal, SD edge against the wall plate. Solder
   the wires to the header pins (or use short Dupont leads bent sideways).
 - Slot: `sd_slot_drill_template.pdf` (print 100 %, check the 50 mm bar).
@@ -42,20 +45,21 @@ A compartment 43 wide x 28 deep x 43 high takes the ESP32-C3, the DFPlayer
 and the buck converter in one printed carrier,
 `hardware/mount/audio_compartment_carrier.{stl,step,sc}` (SolidCraft):
 
-- floor 42 x 27 x 2, two side plates 40 x 1.6 x 28, a shelf at 28-30 with a
-  30 x 4 wire slot. Outside 42 x 27 x 30, so 0.5 play in the compartment.
-- ESP taped (foam tape) to one plate, parts facing in; DFPlayer taped to the
-  other, header pins facing in. Both boards lengthwise along the 43 mm width.
-- Gap between the pin tips and the ESP parts is about 4.5: solder the
-  wires straight to the pins, no Dupont plugs.
-- Buck converter and the 470 uF capacitor lie on the shelf (13 free above;
-  shelf fits a module up to 40 x 23). The 27 mm ends stay open for USB-C,
-  the speaker leads and the robot cable. Turn the DFPlayer so its SD edge
-  faces the open end next to the outer wall if the card should stay
-  reachable through a side slot.
-- Print standing on the floor, no supports.
-- Wire list and section: `docs/images/compartment_layout.png`; electrical
-  diagram: `docs/power-wiring.md`.
+- A rectangular tube 42 x 27 x 30: floor, two 1.6 side walls, a 2 mm shelf at
+  28-30 with a 12 x 6 wire slot near one end. Both 27 mm ends are open.
+  0.5 play each side in the compartment.
+- Stack: ESP flat on the floor (foam tape), chip side up, USB-C to one end.
+  DFPlayer taped UNDER the shelf, header pins pointing down at the ESP, SD
+  edge to the other end. Both boards lengthwise along the 43 mm width.
+- About 7 mm between the pin tips and the ESP parts: solder the wires to the
+  pins, no Dupont plugs.
+- Buck converter and 470 uF capacitor lie on top of the shelf (13 free
+  above; shelf 42 x 24, fits a module up to about 40 x 23).
+- **Print standing on one open end** (42 mm axis vertical): every layer is
+  the same frame, so no overhangs; only the 6 mm top of the wire slot is a
+  short bridge. No supports, no brim needed.
+- Wire list and to-scale view: `docs/images/compartment_layout.png`;
+  electrical diagram: `docs/power-wiring.md`.
 
 ## Speaker
 

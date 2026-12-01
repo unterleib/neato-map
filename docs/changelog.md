@@ -5,8 +5,11 @@
   Wi-Fi header only gives 3.3 V. Variant A (ESP 5V pad burned off while
   soldering): ESP on header 3V3. Variant B: ESP and DFPlayer on the buck's 5 V,
   header only for UART + GND.
-- Carrier block for a 43 x 28 x 43 compartment holding ESP, DFPlayer, buck
-  converter and capacitor, with a to-scale section and wire list.
+- Carrier block for a 43 x 28 x 43 compartment: ESP on the floor, DFPlayer
+  under a shelf with pins down, buck + capacitor on the shelf. Prints on an
+  open end without supports.
+- DFPlayer bracket v3: gussets moved on top of the shelf and the wall plate
+  trimmed to the shelf underside, so it prints flat without supports.
 
 ## 2026-11-30 (audio add-on mounting)
 - Added `docs/mounting.md` and `hardware/mount/`: DFPlayer bracket (SolidCraft,

@@ -5,9 +5,11 @@
   Wi-Fi header only gives 3.3 V. Variant A (ESP 5V pad burned off while
   soldering): ESP on header 3V3. Variant B: ESP and DFPlayer on the buck's 5 V,
   header only for UART + GND.
-- Carrier block for a 43 x 28 x 43 compartment: ESP on the floor, DFPlayer
-  under a shelf with pins down, buck + capacitor on the shelf. Prints on an
-  open end without supports.
+- Slide-in carrier for a 43 x 28 x 43 compartment: DFPlayer and ESP taped to
+  two end plates facing each other, capacitor cradle between, floor cut out
+  under the ESP so its USB-C keeps lining up with the existing hole. Prints
+  flat without supports. (Two earlier layouts, side plates and a stacked
+  version, were dropped after photos of the real fit.)
 - DFPlayer bracket v3: gussets moved on top of the shelf and the wall plate
   trimmed to the shelf underside, so it prints flat without supports.
 

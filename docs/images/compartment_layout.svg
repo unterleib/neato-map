@@ -1,41 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1300" height="960" viewBox="0 0 1300 960" font-family="Helvetica, Arial, sans-serif"><rect width="1300" height="960" fill="#fff"/>
 <text x="30" y="38" font-size="22" text-anchor="start" font-weight="bold" fill="#111">Audio compartment (43 x 28 x 43 mm): carrier block layout and wiring</text>
-<text x="30" y="75" font-size="16" text-anchor="start" font-weight="bold" fill="#111">1. Front view into the compartment (to scale): ESP on the floor, MP3 player above it, pins down</text>
+<text x="30" y="75" font-size="16" text-anchor="start" font-weight="bold" fill="#111">1. Side view (to scale): slide-in carrier, boards standing at the two ends facing each other</text>
 <rect x="36.5" y="173" width="387" height="387" rx="0" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="230" y="165" font-size="12" text-anchor="middle" font-weight="normal" fill="#666">compartment 43 wide x 43 high (28 deep)</text>
-<rect x="41" y="542" width="378" height="18" rx="0" fill="#bbb" stroke="#333" stroke-width="1.5"/>
-<rect x="50" y="290" width="369" height="18" rx="0" fill="#ddd" stroke="#999" stroke-width="1.5"/>
-<rect x="50" y="290" width="234" height="18" rx="0" fill="#bbb" stroke="#333" stroke-width="1.5"/>
-<rect x="392" y="290" width="18" height="18" rx="0" fill="#bbb" stroke="#333" stroke-width="1.5"/>
-<rect x="50" y="290" width="360" height="252" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
-<rect x="221" y="533" width="198" height="9" rx="0" fill="#ffe08a" stroke="#333" stroke-width="1.5"/>
-<rect x="216.5" y="524" width="202.5" height="9" rx="0" fill="#3a7bd5" stroke="#333" stroke-width="1.5"/>
-<rect x="248" y="492.5" width="153" height="31.5" rx="0" fill="#9ec5f0" stroke="#333" stroke-width="1.5"/>
-<rect x="392" y="495.2" width="31.5" height="28.8" rx="0" fill="#9ec5f0" stroke="#333" stroke-width="1.5"/>
-<rect x="59" y="308" width="185.4" height="9" rx="0" fill="#ffe08a" stroke="#333" stroke-width="1.5"/>
-<rect x="77" y="317" width="153" height="22.5" rx="0" fill="#a7d8a7" stroke="#333" stroke-width="1.5"/>
-<rect x="59" y="339.5" width="185.4" height="14.400000000000013" rx="0" fill="#2e8b57" stroke="#333" stroke-width="1.5"/>
-<rect x="59" y="353.9" width="22.5" height="22.5" rx="0" fill="#333" stroke="#333" stroke-width="1.5"/>
-<rect x="221.9" y="353.9" width="22.5" height="22.5" rx="0" fill="#333" stroke="#333" stroke-width="1.5"/>
-<rect x="68" y="376.4" width="5.400000000000013" height="53.999999999999986" rx="0" fill="#999" stroke="#333" stroke-width="1.5"/>
-<rect x="231.8" y="376.4" width="5.4" height="53.999999999999986" rx="0" fill="#999" stroke="#333" stroke-width="1.5"/>
-<rect x="59" y="254" width="198" height="36" rx="0" fill="#f4b183" stroke="#333" stroke-width="1.5"/>
-<circle cx="329" cy="254" r="36" fill="#c9b6e4" stroke="#333" stroke-width="1.5"/>
-<text x="338" y="276.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#444">slot</text>
-<text x="438" y="515" font-size="11" text-anchor="start" font-weight="normal" fill="#444">USB-C</text>
-<text x="45" y="335" font-size="11" text-anchor="end" font-weight="normal" fill="#444">SD</text>
-<text x="660" y="110" font-size="13" text-anchor="start" font-weight="normal" fill="#111">Grey = printed carrier (STL), seen from the front;</text>
-<text x="660" y="130" font-size="13" text-anchor="start" font-weight="normal" fill="#111">  the two 42 x 28 side walls are behind/in front.</text>
+<text x="230" y="165" font-size="12" text-anchor="middle" font-weight="normal" fill="#666">compartment 43 long x 43 high (28 deep)</text>
+<rect x="41" y="542" width="310.5" height="18" rx="0" fill="#bbb" stroke="#333" stroke-width="1.5"/>
+<rect x="404.6" y="542" width="14.400000000000013" height="18" rx="0" fill="#bbb" stroke="#333" stroke-width="1.5"/>
+<rect x="351.5" y="542" width="53.09999999999999" height="18" rx="0" fill="#eee" stroke="#bbb" stroke-width="1.5"/>
+<rect x="41" y="344" width="14.400000000000013" height="198" rx="0" fill="#bbb" stroke="#333" stroke-width="1.5"/>
+<rect x="404.6" y="344" width="14.400000000000013" height="198" rx="0" fill="#bbb" stroke="#333" stroke-width="1.5"/>
+<rect x="180.5" y="515" width="13.5" height="27" rx="0" fill="#bbb" stroke="#333" stroke-width="1.5"/>
+<rect x="266" y="515" width="13.5" height="27" rx="0" fill="#bbb" stroke="#333" stroke-width="1.5"/>
+<rect x="55.400000000000006" y="353" width="9.0" height="180" rx="0" fill="#ffe08a" stroke="#333" stroke-width="1.5"/>
+<rect x="64.4" y="371" width="22.499999999999986" height="144" rx="0" fill="#a7d8a7" stroke="#333" stroke-width="1.5"/>
+<rect x="86.9" y="352.1" width="14.399999999999997" height="185.4" rx="0" fill="#2e8b57" stroke="#333" stroke-width="1.5"/>
+<rect x="101.29999999999998" y="357.5" width="22.5" height="175.5" rx="0" fill="#333" stroke="#333" stroke-width="1.5"/>
+<rect x="123.8" y="521.3" width="54.00000000000001" height="5.399999999999997" rx="0" fill="#999" stroke="#333" stroke-width="1.5"/>
+<rect x="123.8" y="494.3" width="54.00000000000001" height="5.399999999999997" rx="0" fill="#999" stroke="#333" stroke-width="1.5"/>
+<rect x="123.8" y="467.3" width="54.00000000000001" height="5.400000000000013" rx="0" fill="#999" stroke="#333" stroke-width="1.5"/>
+<rect x="123.8" y="440.3" width="54.00000000000001" height="5.400000000000013" rx="0" fill="#999" stroke="#333" stroke-width="1.5"/>
+<rect x="123.8" y="413.29999999999995" width="54.00000000000001" height="5.400000000000013" rx="0" fill="#999" stroke="#333" stroke-width="1.5"/>
+<rect x="123.8" y="386.29999999999995" width="54.00000000000001" height="5.400000000000013" rx="0" fill="#999" stroke="#333" stroke-width="1.5"/>
+<rect x="123.8" y="359.29999999999995" width="54.00000000000001" height="5.400000000000013" rx="0" fill="#999" stroke="#333" stroke-width="1.5"/>
+<rect x="395.6" y="371" width="9.0" height="180" rx="0" fill="#ffe08a" stroke="#333" stroke-width="1.5"/>
+<rect x="384.79999999999995" y="354.79999999999995" width="10.799999999999994" height="202.5" rx="0" fill="#3a7bd5" stroke="#333" stroke-width="1.5"/>
+<rect x="355.1" y="380" width="29.69999999999999" height="153" rx="0" fill="#9ec5f0" stroke="#333" stroke-width="1.5"/>
+<circle cx="230" cy="506" r="36" fill="#c9b6e4" stroke="#333" stroke-width="1.5"/>
+<text x="230" y="510" font-size="11" text-anchor="middle" font-weight="normal" fill="#111">470 uF</text>
+<text x="374" y="585.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#444">floor cut: ESP sits on the robot floor</text>
+<text x="660" y="110" font-size="13" text-anchor="start" font-weight="normal" fill="#111">Grey = printed carrier (STL): floor 42 x 27 + two end</text>
+<text x="660" y="130" font-size="13" text-anchor="start" font-weight="normal" fill="#111">  plates 27 wide x 22 high. Sides and top open.</text>
 <text x="660" y="150" font-size="13" text-anchor="start" font-weight="normal" fill="#111">Yellow = foam tape.</text>
-<text x="660" y="170" font-size="13" text-anchor="start" font-weight="normal" fill="#111">ESP flat on the floor, chip side UP, USB-C to one end.</text>
-<text x="660" y="190" font-size="13" text-anchor="start" font-weight="normal" fill="#111">MP3 player taped UNDER the shelf, header pins DOWN</text>
-<text x="660" y="210" font-size="13" text-anchor="start" font-weight="normal" fill="#111">  toward the ESP; its SD edge points to the other end.</text>
-<text x="660" y="230" font-size="13" text-anchor="start" font-weight="normal" fill="#111">About 7 mm between the pin tips and the ESP parts:</text>
-<text x="660" y="250" font-size="13" text-anchor="start" font-weight="normal" fill="#111">  solder the wires to the pins (no Dupont plugs).</text>
-<text x="660" y="270" font-size="13" text-anchor="start" font-weight="normal" fill="#111">Buck converter + 470 uF on top of the shelf (13 mm</text>
-<text x="660" y="290" font-size="13" text-anchor="start" font-weight="normal" fill="#111">  free); wires go down through the 12 x 6 slot.</text>
-<text x="660" y="310" font-size="13" text-anchor="start" font-weight="normal" fill="#111">Both ends open: USB-C, SD card, speaker, robot cable.</text>
-<text x="660" y="330" font-size="13" text-anchor="start" font-weight="normal" fill="#111">Carrier 42 x 27 x 30, 0.5 mm play each side.</text>
+<text x="660" y="170" font-size="13" text-anchor="start" font-weight="normal" fill="#111">MP3 player taped to the left plate, pins facing the ESP.</text>
+<text x="660" y="190" font-size="13" text-anchor="start" font-weight="normal" fill="#111">ESP taped to the right plate, chip facing the player;</text>
+<text x="660" y="210" font-size="13" text-anchor="start" font-weight="normal" fill="#111">  the floor is cut out under it, so the ESP stays at the</text>
+<text x="660" y="230" font-size="13" text-anchor="start" font-weight="normal" fill="#111">  same height as now (USB-C lines up with your hole).</text>
+<text x="660" y="250" font-size="13" text-anchor="start" font-weight="normal" fill="#111">Capacitor lies between the two ribs in the middle.</text>
+<text x="660" y="270" font-size="13" text-anchor="start" font-weight="normal" fill="#111">About 18 mm free between pin tips and ESP for wires.</text>
+<text x="660" y="290" font-size="13" text-anchor="start" font-weight="normal" fill="#111">Pre-mount and wire everything on the bench, then slide</text>
+<text x="660" y="310" font-size="13" text-anchor="start" font-weight="normal" fill="#111">  the carrier straight down into the compartment.</text>
+<text x="660" y="330" font-size="13" text-anchor="start" font-weight="normal" fill="#111">Prints flat on its floor, no supports (no overhangs).</text>
 <text x="660" y="370" font-size="13" text-anchor="start" font-weight="bold" fill="#111">Colours:</text>
 <rect x="660" y="385" width="14" height="14" rx="0" fill="#3a7bd5" stroke="#333" stroke-width="1"/>
 <text x="682" y="397" font-size="13" text-anchor="start" font-weight="normal" fill="#111">ESP PCB</text>
@@ -49,8 +52,8 @@
 <text x="882" y="397" font-size="13" text-anchor="start" font-weight="normal" fill="#111">header plastic</text>
 <rect x="860" y="407" width="14" height="14" rx="0" fill="#999" stroke="#333" stroke-width="1"/>
 <text x="882" y="419" font-size="13" text-anchor="start" font-weight="normal" fill="#111">header pins</text>
-<rect x="860" y="429" width="14" height="14" rx="0" fill="#f4b183" stroke="#333" stroke-width="1"/>
-<text x="882" y="441" font-size="13" text-anchor="start" font-weight="normal" fill="#111">buck converter</text>
+<rect x="860" y="429" width="14" height="14" rx="0" fill="#ffe08a" stroke="#333" stroke-width="1"/>
+<text x="882" y="441" font-size="13" text-anchor="start" font-weight="normal" fill="#111">foam tape</text>
 <rect x="860" y="451" width="14" height="14" rx="0" fill="#c9b6e4" stroke="#333" stroke-width="1"/>
 <text x="882" y="463" font-size="13" text-anchor="start" font-weight="normal" fill="#111">capacitor</text>
 <text x="30" y="640" font-size="16" text-anchor="start" font-weight="bold" fill="#111">2. Wires (all soldered, short, inside the carrier)</text>
@@ -58,7 +61,7 @@
 <text x="40" y="668" font-size="13" text-anchor="start" font-weight="bold" fill="#111">ESP GPIO4</text>
 <text x="260" y="668" font-size="13" text-anchor="start" font-weight="normal" fill="#111">→ 1 kOhm → </text>
 <text x="560" y="668" font-size="13" text-anchor="start" font-weight="bold" fill="#111">DFPlayer RX</text>
-<text x="780" y="668" font-size="13" text-anchor="start" font-weight="normal" fill="#444">down across the gap; resistor in heat-shrink</text>
+<text x="780" y="668" font-size="13" text-anchor="start" font-weight="normal" fill="#444">across the gap; resistor in heat-shrink</text>
 <text x="40" y="694" font-size="13" text-anchor="start" font-weight="bold" fill="#111">DFPlayer TX</text>
 <text x="260" y="694" font-size="13" text-anchor="start" font-weight="normal" fill="#111">→ </text>
 <text x="560" y="694" font-size="13" text-anchor="start" font-weight="bold" fill="#111">ESP GPIO5</text>
@@ -76,7 +79,7 @@
 <text x="40" y="772" font-size="13" text-anchor="start" font-weight="bold" fill="#111">buck OUT+ (5.0 V)</text>
 <text x="260" y="772" font-size="13" text-anchor="start" font-weight="normal" fill="#111">→ 470 uF to GND at the player → </text>
 <text x="560" y="772" font-size="13" text-anchor="start" font-weight="bold" fill="#111">DFPlayer VCC</text>
-<text x="780" y="772" font-size="13" text-anchor="start" font-weight="normal" fill="#444">through the shelf slot</text>
+<text x="780" y="772" font-size="13" text-anchor="start" font-weight="normal" fill="#444">buck sits outside the compartment</text>
 <text x="40" y="798" font-size="13" text-anchor="start" font-weight="bold" fill="#111">robot header TX / RX</text>
 <text x="260" y="798" font-size="13" text-anchor="start" font-weight="normal" fill="#111">→ </text>
 <text x="560" y="798" font-size="13" text-anchor="start" font-weight="bold" fill="#111">ESP GPIO6 / GPIO7</text>
@@ -95,5 +98,5 @@
 <text x="260" y="876" font-size="13" text-anchor="start" font-weight="normal" fill="#111">→ </text>
 <text x="560" y="876" font-size="13" text-anchor="start" font-weight="bold" fill="#111">speaker + / -</text>
 <text x="780" y="876" font-size="13" text-anchor="start" font-weight="normal" fill="#444">open end, to the rear niche; never to GND</text>
-<text x="30" y="925" font-size="12" text-anchor="start" font-weight="normal" fill="#444">Electrical diagram with both power variants: power_wiring.png. Not yet checked: exact SuperMini/DFPlayer thickness with parts, buck module size (shelf fits up to 40 x 23 mm).</text>
+<text x="30" y="925" font-size="12" text-anchor="start" font-weight="normal" fill="#444">Electrical diagram with both power variants: power_wiring.png. Not yet checked: exact SuperMini/DFPlayer thickness with parts, where the buck converter goes (outside this compartment).</text>
 </svg>

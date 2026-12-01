@@ -37,29 +37,29 @@ card without opening the robot.
 - Alternative if the slot is awkward: a flex microSD extension (TF male to TF
   female) lets the slot sit anywhere.
 
-## Option 2: both boards in one compartment (carrier block)
+## Option 2: both boards in one compartment (slide-in carrier)
 
 ![Compartment layout](images/compartment_layout.png)
 
-A compartment 43 wide x 28 deep x 43 high takes the ESP32-C3, the DFPlayer
-and the buck converter in one printed carrier,
-`hardware/mount/audio_compartment_carrier.{stl,step,sc}` (SolidCraft):
+A compartment 43 long x 28 deep x 43 high takes the ESP32-C3 and the DFPlayer
+standing at its two ends, facing each other. Carrier:
+`hardware/mount/audio_compartment_carrier.{stl,step,sc}` (SolidCraft).
 
-- A rectangular tube 42 x 27 x 30: floor, two 1.6 side walls, a 2 mm shelf at
-  28-30 with a 12 x 6 wire slot near one end. Both 27 mm ends are open.
-  0.5 play each side in the compartment.
-- Stack: ESP flat on the floor (foam tape), chip side up, USB-C to one end.
-  DFPlayer taped UNDER the shelf, header pins pointing down at the ESP, SD
-  edge to the other end. Both boards lengthwise along the 43 mm width.
-- About 7 mm between the pin tips and the ESP parts: solder the wires to the
-  pins, no Dupont plugs.
-- Buck converter and 470 uF capacitor lie on top of the shelf (13 free
-  above; shelf 42 x 24, fits a module up to about 40 x 23).
-- **Print standing on one open end** (42 mm axis vertical): every layer is
-  the same frame, so no overhangs; only the 6 mm top of the wire slot is a
-  short bridge. No supports, no brim needed.
-- Wire list and to-scale view: `docs/images/compartment_layout.png`;
-  electrical diagram: `docs/power-wiring.md`.
+- Floor 42 x 27 x 2 and two end plates 1.6 x 27 x 22; sides and top open.
+  0.5 play each side, so it slides straight down into the compartment.
+- DFPlayer taped (foam tape) to one end plate, header pins pointing at the
+  ESP. ESP taped to the other end plate, chip side facing the player.
+- The floor is cut out (5.9 x 20) under the ESP, so the ESP stands on the
+  robot floor at its old height and its USB-C still lines up with the
+  existing hole in the side wall.
+- Two 3 mm ribs in the middle cradle the 470 uF capacitor lying down.
+- About 18 mm between the pin tips and the ESP for the wires. Pre-mount and
+  wire on the bench, then slide the carrier in.
+- The buck converter sits outside this compartment.
+- Print flat on its floor: plates and ribs grow straight up, no overhangs,
+  no supports.
+- Wire list: `docs/images/compartment_layout.png`; electrical diagram:
+  `docs/power-wiring.md`.
 
 ## Speaker
 

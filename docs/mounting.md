@@ -55,6 +55,13 @@ standing at its two ends, facing each other. Carrier:
 - Two 3 mm ribs in the middle cradle the 470 uF capacitor lying down.
 - About 18 mm between the pin tips and the ESP for the wires. Pre-mount and
   wire on the bench, then slide the carrier in.
+- SD card from outside: the DFPlayer stands with its SD edge toward the
+  outer (front) wall, the same wall as the USB-C hole. A stop rib on the
+  player plate (1.5 x 2 x 22, at 7.6 mm from the centre line) holds the
+  board's far edge, so the SD edge ends about 1 mm from the wall. Cut a
+  vertical 3 x 14 slot there: page 2 of `sd_slot_drill_template.pdf`
+  (centre about 4-5 from the end wall, about 12 above the floor; confirm
+  from the inside first).
 - The buck converter sits outside this compartment.
 - Print flat on its floor: plates and ribs grow straight up, no overhangs,
   no supports.

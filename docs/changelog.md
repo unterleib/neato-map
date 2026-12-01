@@ -10,6 +10,8 @@
   under the ESP so its USB-C keeps lining up with the existing hole. Prints
   flat without supports. (Two earlier layouts, side plates and a stacked
   version, were dropped after photos of the real fit.)
+- Carrier: stop rib so the DFPlayer's SD edge sits at the front wall; drill
+  template page 2 for a vertical 3 x 14 SD slot next to the USB-C hole.
 - DFPlayer bracket v3: gussets moved on top of the shelf and the wall plate
   trimmed to the shelf underside, so it prints flat without supports.
 

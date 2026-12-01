@@ -1,5 +1,11 @@
 # Project log
 
+## 2026-12-01 (power wiring)
+- `docs/power-wiring.md` + diagram: DFPlayer on a 5 V buck converter because the
+  Wi-Fi header only gives 3.3 V. Variant A (ESP 5V pad burned off while
+  soldering): ESP on header 3V3. Variant B: ESP and DFPlayer on the buck's 5 V,
+  header only for UART + GND.
+
 ## 2026-11-30 (audio add-on mounting)
 - Added `docs/mounting.md` and `hardware/mount/`: DFPlayer bracket (SolidCraft,
   STL/STEP/.sc) that puts the microSD edge against the side wall, a 1:1 drill

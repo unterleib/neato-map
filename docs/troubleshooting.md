@@ -103,3 +103,10 @@ help. Workaround: export there and copy the files out
 (`cp ~/Library/Application\ Support/SolidCraft/recovery/<part>.* <dest>/`).
 The app's control port needs it started with
 `open -a SolidCraft --args --control 7878`.
+
+## Wi-Fi header has no 5 V / ESP 5V pad burned off
+The robot's Wi-Fi module header only provides 3.3 V, so the DFPlayer gets 5 V
+from a buck converter. On one ESP32-C3 SuperMini the 5V pad came off from too
+much soldering heat; that board is powered through its 3V3 pin instead. Tin
+pads quickly with a hot, clean tip and do not rework a pad repeatedly. See
+`docs/power-wiring.md`.

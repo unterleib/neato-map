@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1290" viewBox="0 0 1300 1290" font-family="Helvetica, Arial, sans-serif">
+<rect width="1300" height="1290" fill="#fff"/>
+<text x="30" y="40" font-size="22" text-anchor="start" font-weight="bold" fill="#111">Power + MP3 wiring with a 5 V buck converter (two variants)</text>
+<text x="30" y="90" font-size="19" text-anchor="start" font-weight="bold" fill="#111">A) ESP 5V pad damaged: ESP runs on the robot's 3.3 V, DFPlayer on the buck's 5 V</text>
+<rect x="40" y="110" width="180" height="240" rx="10" fill="#f2f2f2" stroke="#333" stroke-width="2"/>
+<text x="130.0" y="134" font-size="16" text-anchor="middle" font-weight="bold" fill="#111">Robot Wi-Fi header</text>
+<text x="130.0" y="152" font-size="12" text-anchor="middle" font-weight="normal" fill="#444">(where the old module sat)</text>
+<circle cx="220" cy="170" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="175" font-size="13" text-anchor="end" font-weight="bold" fill="#111">3V3</text>
+<circle cx="220" cy="220" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="225" font-size="13" text-anchor="end" font-weight="bold" fill="#111">TX</text>
+<circle cx="220" cy="270" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="275" font-size="13" text-anchor="end" font-weight="bold" fill="#111">RX</text>
+<circle cx="220" cy="320" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="325" font-size="13" text-anchor="end" font-weight="bold" fill="#111">GND</text>
+<rect x="40" y="360" width="180" height="130" rx="10" fill="#fff4e0" stroke="#333" stroke-width="2"/>
+<text x="130.0" y="384" font-size="16" text-anchor="middle" font-weight="bold" fill="#111">Buck converter</text>
+<text x="130.0" y="402" font-size="12" text-anchor="middle" font-weight="normal" fill="#444">set to 5.0 V first!</text>
+<circle cx="220" cy="430" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="435" font-size="13" text-anchor="end" font-weight="bold" fill="#111">OUT +</text>
+<circle cx="220" cy="470" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="475" font-size="13" text-anchor="end" font-weight="bold" fill="#111">OUT -</text>
+<text x="40" y="512" font-size="12" text-anchor="start" font-weight="normal" fill="#444">IN +/- from the robot's other supply</text>
+<rect x="480" y="130" width="200" height="360" rx="10" fill="#e8f1fb" stroke="#333" stroke-width="2"/>
+<text x="580.0" y="154" font-size="16" text-anchor="middle" font-weight="bold" fill="#111">ESP32-C3</text>
+<text x="580.0" y="172" font-size="12" text-anchor="middle" font-weight="normal" fill="#444">SuperMini (fang)</text>
+<circle cx="480" cy="170" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="492" y="175" font-size="13" text-anchor="start" font-weight="bold" fill="#111">3V3</text>
+<circle cx="480" cy="220" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="492" y="225" font-size="13" text-anchor="start" font-weight="bold" fill="#111">GPIO6 (RX)</text>
+<circle cx="480" cy="270" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="492" y="275" font-size="13" text-anchor="start" font-weight="bold" fill="#111">GPIO7 (TX)</text>
+<circle cx="480" cy="320" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="492" y="325" font-size="13" text-anchor="start" font-weight="bold" fill="#111">GND</text>
+<circle cx="480" cy="430" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="492" y="435" font-size="13" text-anchor="start" font-weight="bold" fill="#111">5V</text>
+<circle cx="680" cy="220" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="668" y="225" font-size="13" text-anchor="end" font-weight="bold" fill="#111">GPIO4</text>
+<circle cx="680" cy="270" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="668" y="275" font-size="13" text-anchor="end" font-weight="bold" fill="#111">GPIO5</text>
+<circle cx="680" cy="320" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="668" y="325" font-size="13" text-anchor="end" font-weight="bold" fill="#111">GPIO3</text>
+<rect x="920" y="130" width="170" height="360" rx="10" fill="#eaf7ea" stroke="#333" stroke-width="2"/>
+<text x="1005.0" y="154" font-size="16" text-anchor="middle" font-weight="bold" fill="#111">DFPlayer Mini</text>
+<circle cx="920" cy="220" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="932" y="225" font-size="13" text-anchor="start" font-weight="bold" fill="#111">RX</text>
+<circle cx="920" cy="270" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="932" y="275" font-size="13" text-anchor="start" font-weight="bold" fill="#111">TX</text>
+<circle cx="920" cy="320" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="932" y="325" font-size="13" text-anchor="start" font-weight="bold" fill="#111">BUSY</text>
+<circle cx="920" cy="430" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="932" y="435" font-size="13" text-anchor="start" font-weight="bold" fill="#111">VCC</text>
+<circle cx="920" cy="470" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="932" y="475" font-size="13" text-anchor="start" font-weight="bold" fill="#111">GND</text>
+<circle cx="1090" cy="220" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1078" y="225" font-size="13" text-anchor="end" font-weight="bold" fill="#111">SPK_1</text>
+<circle cx="1090" cy="270" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1078" y="275" font-size="13" text-anchor="end" font-weight="bold" fill="#111">SPK_2</text>
+<rect x="1140" y="210" width="110" height="70" rx="20" fill="#ddd" stroke="#333" stroke-width="2"/>
+<text x="1195" y="250" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Speaker</text>
+<polyline points="1090,220 1140,230" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1090,270 1140,260" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+<text x="1195" y="305" font-size="12" text-anchor="middle" font-weight="normal" fill="#c00">never to GND</text>
+<polyline points="220,220 480,220" fill="none" stroke="#1f77b4" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="220,270 480,270" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round"/>
+<text x="350" y="213" font-size="11" text-anchor="middle" font-weight="normal" fill="#444">robot TX -> ESP RX</text>
+<text x="350" y="263" font-size="11" text-anchor="middle" font-weight="normal" fill="#444">ESP TX -> robot RX</text>
+<polyline points="220,320 480,320" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="220,470 270,470 270,320" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="270" cy="320" r="5" fill="#111"/>
+<polyline points="920,470 890,470 890,550 270,550 270,470" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="270" cy="470" r="5" fill="#111"/>
+<polyline points="220,430 310,430 310,525 850,525 850,430 920,430" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="220,170 480,170" fill="none" stroke="#ff7f0e" stroke-width="3" stroke-linejoin="round"/>
+<text x="350" y="163" font-size="11" text-anchor="middle" font-weight="normal" fill="#444">3.3 V powers the ESP</text>
+<path d="M471,421 L489,439 M471,439 L489,421" stroke="#c00" stroke-width="3"/>
+<text x="470" y="455" font-size="12" text-anchor="end" font-weight="normal" fill="#c00">pad burned off: leave empty</text>
+<polyline points="850,500 866,500" fill="none" stroke="#d62728" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="874,500 890,500" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+<path d="M866,490 L866,510 M874,490 L874,510" stroke="#111" stroke-width="3"/>
+<circle cx="850" cy="500" r="5" fill="#d62728"/>
+<circle cx="890" cy="500" r="5" fill="#111"/>
+<text x="870" y="580" font-size="12" text-anchor="middle" font-weight="normal" fill="#444">470 uF / 16 V at the module (+ to 5V, stripe to GND)</text>
+<polyline points="680,220 770,220" fill="none" stroke="#1f77b4" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="830,220 920,220" fill="none" stroke="#1f77b4" stroke-width="3" stroke-linejoin="round"/>
+<rect x="770" y="210" width="60" height="20" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="800" y="205" font-size="12" text-anchor="middle" font-weight="bold" fill="#111">1 kOhm</text>
+<polyline points="920,270 680,270" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="920,320 680,320" fill="none" stroke="#9467bd" stroke-width="3" stroke-linejoin="round"/>
+<text x="800" y="313" font-size="11" text-anchor="middle" font-weight="normal" fill="#444">BUSY</text>
+<line x1="20" y1="610" x2="1280" y2="610" stroke="#bbb" stroke-width="2"/>
+<text x="30" y="660" font-size="19" text-anchor="start" font-weight="bold" fill="#111">B) ESP 5V pad OK: ESP and DFPlayer both on the buck's 5 V; robot header gives only data + GND</text>
+<rect x="40" y="680" width="180" height="240" rx="10" fill="#f2f2f2" stroke="#333" stroke-width="2"/>
+<text x="130.0" y="704" font-size="16" text-anchor="middle" font-weight="bold" fill="#111">Robot Wi-Fi header</text>
+<text x="130.0" y="722" font-size="12" text-anchor="middle" font-weight="normal" fill="#444">(where the old module sat)</text>
+<circle cx="220" cy="740" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="745" font-size="13" text-anchor="end" font-weight="bold" fill="#111">3V3</text>
+<circle cx="220" cy="790" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="795" font-size="13" text-anchor="end" font-weight="bold" fill="#111">TX</text>
+<circle cx="220" cy="840" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="845" font-size="13" text-anchor="end" font-weight="bold" fill="#111">RX</text>
+<circle cx="220" cy="890" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="895" font-size="13" text-anchor="end" font-weight="bold" fill="#111">GND</text>
+<rect x="40" y="930" width="180" height="130" rx="10" fill="#fff4e0" stroke="#333" stroke-width="2"/>
+<text x="130.0" y="954" font-size="16" text-anchor="middle" font-weight="bold" fill="#111">Buck converter</text>
+<text x="130.0" y="972" font-size="12" text-anchor="middle" font-weight="normal" fill="#444">set to 5.0 V first!</text>
+<circle cx="220" cy="1000" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="1005" font-size="13" text-anchor="end" font-weight="bold" fill="#111">OUT +</text>
+<circle cx="220" cy="1040" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="208" y="1045" font-size="13" text-anchor="end" font-weight="bold" fill="#111">OUT -</text>
+<text x="40" y="1082" font-size="12" text-anchor="start" font-weight="normal" fill="#444">IN +/- from the robot's other supply</text>
+<rect x="480" y="700" width="200" height="360" rx="10" fill="#e8f1fb" stroke="#333" stroke-width="2"/>
+<text x="580.0" y="724" font-size="16" text-anchor="middle" font-weight="bold" fill="#111">ESP32-C3</text>
+<text x="580.0" y="742" font-size="12" text-anchor="middle" font-weight="normal" fill="#444">SuperMini (fang)</text>
+<circle cx="480" cy="740" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="492" y="745" font-size="13" text-anchor="start" font-weight="bold" fill="#111">3V3</text>
+<circle cx="480" cy="790" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="492" y="795" font-size="13" text-anchor="start" font-weight="bold" fill="#111">GPIO6 (RX)</text>
+<circle cx="480" cy="840" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="492" y="845" font-size="13" text-anchor="start" font-weight="bold" fill="#111">GPIO7 (TX)</text>
+<circle cx="480" cy="890" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="492" y="895" font-size="13" text-anchor="start" font-weight="bold" fill="#111">GND</text>
+<circle cx="480" cy="1000" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="492" y="1005" font-size="13" text-anchor="start" font-weight="bold" fill="#111">5V</text>
+<circle cx="680" cy="790" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="668" y="795" font-size="13" text-anchor="end" font-weight="bold" fill="#111">GPIO4</text>
+<circle cx="680" cy="840" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="668" y="845" font-size="13" text-anchor="end" font-weight="bold" fill="#111">GPIO5</text>
+<circle cx="680" cy="890" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="668" y="895" font-size="13" text-anchor="end" font-weight="bold" fill="#111">GPIO3</text>
+<rect x="920" y="700" width="170" height="360" rx="10" fill="#eaf7ea" stroke="#333" stroke-width="2"/>
+<text x="1005.0" y="724" font-size="16" text-anchor="middle" font-weight="bold" fill="#111">DFPlayer Mini</text>
+<circle cx="920" cy="790" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="932" y="795" font-size="13" text-anchor="start" font-weight="bold" fill="#111">RX</text>
+<circle cx="920" cy="840" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="932" y="845" font-size="13" text-anchor="start" font-weight="bold" fill="#111">TX</text>
+<circle cx="920" cy="890" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="932" y="895" font-size="13" text-anchor="start" font-weight="bold" fill="#111">BUSY</text>
+<circle cx="920" cy="1000" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="932" y="1005" font-size="13" text-anchor="start" font-weight="bold" fill="#111">VCC</text>
+<circle cx="920" cy="1040" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="932" y="1045" font-size="13" text-anchor="start" font-weight="bold" fill="#111">GND</text>
+<circle cx="1090" cy="790" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1078" y="795" font-size="13" text-anchor="end" font-weight="bold" fill="#111">SPK_1</text>
+<circle cx="1090" cy="840" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1078" y="845" font-size="13" text-anchor="end" font-weight="bold" fill="#111">SPK_2</text>
+<rect x="1140" y="780" width="110" height="70" rx="20" fill="#ddd" stroke="#333" stroke-width="2"/>
+<text x="1195" y="820" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Speaker</text>
+<polyline points="1090,790 1140,800" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1090,840 1140,830" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+<text x="1195" y="875" font-size="12" text-anchor="middle" font-weight="normal" fill="#c00">never to GND</text>
+<polyline points="220,790 480,790" fill="none" stroke="#1f77b4" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="220,840 480,840" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round"/>
+<text x="350" y="783" font-size="11" text-anchor="middle" font-weight="normal" fill="#444">robot TX -> ESP RX</text>
+<text x="350" y="833" font-size="11" text-anchor="middle" font-weight="normal" fill="#444">ESP TX -> robot RX</text>
+<polyline points="220,890 480,890" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="220,1040 270,1040 270,890" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="270" cy="890" r="5" fill="#111"/>
+<polyline points="920,1040 890,1040 890,1120 270,1120 270,1040" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="270" cy="1040" r="5" fill="#111"/>
+<polyline points="220,1000 310,1000 310,1095 850,1095 850,1000 920,1000" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="310,1000 480,1000" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="310" cy="1000" r="5" fill="#d62728"/>
+<path d="M211,731 L229,749 M211,749 L229,731" stroke="#c00" stroke-width="3"/>
+<text x="235" y="725" font-size="12" text-anchor="start" font-weight="normal" fill="#c00">3V3: NOT connected</text>
+<polyline points="850,1070 866,1070" fill="none" stroke="#d62728" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="874,1070 890,1070" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+<path d="M866,1060 L866,1080 M874,1060 L874,1080" stroke="#111" stroke-width="3"/>
+<circle cx="850" cy="1070" r="5" fill="#d62728"/>
+<circle cx="890" cy="1070" r="5" fill="#111"/>
+<text x="870" y="1150" font-size="12" text-anchor="middle" font-weight="normal" fill="#444">470 uF / 16 V at the module (+ to 5V, stripe to GND)</text>
+<polyline points="680,790 770,790" fill="none" stroke="#1f77b4" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="830,790 920,790" fill="none" stroke="#1f77b4" stroke-width="3" stroke-linejoin="round"/>
+<rect x="770" y="780" width="60" height="20" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="800" y="775" font-size="12" text-anchor="middle" font-weight="bold" fill="#111">1 kOhm</text>
+<polyline points="920,840 680,840" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="920,890 680,890" fill="none" stroke="#9467bd" stroke-width="3" stroke-linejoin="round"/>
+<text x="800" y="883" font-size="11" text-anchor="middle" font-weight="normal" fill="#444">BUSY</text>
+<text x="30" y="1180" font-size="14" text-anchor="start" font-weight="normal" fill="#111">All GNDs are one net: robot header GND, buck OUT-, ESP GND, DFPlayer GND.</text>
+<text x="30" y="1202" font-size="14" text-anchor="start" font-weight="normal" fill="#111">Never feed 5 V into the ESP's 3V3 pin. Measure the buck output (5.0-5.1 V) before connecting anything.</text>
+<text x="30" y="1224" font-size="14" text-anchor="start" font-weight="normal" fill="#111">A: with USB plugged in, the ESP's own regulator also drives 3V3. Short USB sessions for flashing are fine; prefer OTA updates.</text>
+<text x="30" y="1246" font-size="14" text-anchor="start" font-weight="normal" fill="#111">Colours: red 5 V, orange 3.3 V, black GND, blue/green UART, purple BUSY.</text>
+</svg>

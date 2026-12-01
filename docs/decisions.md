@@ -11,6 +11,9 @@
 | 2026-11-28 | No software no-go zones | gen2 firmware can't replan around zones; only stop/home is possible over serial. Magnetic boundary strips are the reliable option |
 | 2026-11-28 | Repo made public | Private add-on repos need a token in the add-on store URL and in ESPHome; fine-grained tokens kept failing (403). The repo holds no private data |
 | 2026-11-29 | README illustration is a hand-written SVG in `docs/images/` | Free, tiny, diffable, editable by hand; own background so it works in GitHub light and dark mode; the map in it is invented, no real floor plan |
+| 2026-12-01 | DFPlayer powered from a 5 V buck converter, not from the Wi-Fi header | The header only supplies 3.3 V; the DFPlayer amplifier wants 5 V |
+| 2026-11-30 | DFPlayer on the side opposite the ESP, SD card reached through a 14 x 3 slot in the side wall | Card swaps without opening the robot, same idea as the ESP's USB-C slot; a slot is simpler than a microSD extension cable |
+| 2026-11-30 | New 3D parts modelled in SolidCraft, STL + STEP + design file committed | STEP and the parametric design stay editable; STL prints directly |
 | 2026-11-29 | Firmware research is read-only over the serial shell; no dumping, flashing or calibration commands | A bricked robot can't be replaced (Neato is gone); proprietary images can't go in a public repo |
 
 ## Live map update speed (2026-11-29)

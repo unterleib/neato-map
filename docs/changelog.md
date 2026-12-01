@@ -1,5 +1,33 @@
 # Project log
 
+## 2026-12-01 (power wiring)
+- `docs/power-wiring.md` + diagram: DFPlayer on a 5 V buck converter because the
+  Wi-Fi header only gives 3.3 V. Variant A (ESP 5V pad burned off while
+  soldering): ESP on header 3V3. Variant B: ESP and DFPlayer on the buck's 5 V,
+  header only for UART + GND.
+- Slide-in carrier for a 43 x 28 x 43 compartment: DFPlayer and ESP taped to
+  two end plates facing each other, capacitor cradle between, floor cut out
+  under the ESP so its USB-C keeps lining up with the existing hole. Prints
+  flat without supports. (Two earlier layouts, side plates and a stacked
+  version, were dropped after photos of the real fit.)
+- Carrier: stop rib so the DFPlayer's SD edge sits at the front wall; drill
+  template page 2 for a vertical 3 x 14 SD slot next to the USB-C hole.
+- DFPlayer bracket v3: gussets moved on top of the shelf and the wall plate
+  trimmed to the shelf underside, so it prints flat without supports.
+
+## 2026-11-30 (audio add-on mounting)
+- Added `docs/mounting.md` and `hardware/mount/`: DFPlayer bracket (SolidCraft,
+  STL/STEP/.sc) that puts the microSD edge against the side wall, a 1:1 drill
+  template for a 14 x 3 SD slot (+ its generator script), and the existing
+  speaker cradle and grille template.
+- Speaker measured at 40.3 x 28.3 x 9.5; the existing cradle fits, so no new
+  speaker part. A size estimate from a photo (about 55 mm) was wrong.
+- Speaker grille template for the outside of the shell (27 x 3 mm holes),
+  aligned on a 2 mm pilot drilled from the inside.
+- Bracket v2: the DFPlayer came with header pins soldered on, so the board
+  now sits on an 11 mm pedestal between the pin rows; wall plate 30 tall,
+  card window moved to 8-17 above the shelf.
+
 ## 2026-11-29 (README illustration)
 - Added `docs/images/neato-map-overview.svg`, a hand-drawn SVG overview shown
   at the top of the README: robot LiDAR, ESP32-C3 on UART, UDP to the add-on,

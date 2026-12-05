@@ -21,7 +21,7 @@ wifi:
 
 ota:
   - platform: esphome
-    password: ${ota_password}
+    encryption:                 # reuses the api encryption key (no ota_password)
 
 esphome:
   name: ${name}

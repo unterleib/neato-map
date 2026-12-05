@@ -1,5 +1,46 @@
 # Project log
 
+## 2026-12-05 (OTA encryption instead of password)
+- `esphome/fang_gen2.yaml`: `ota: encryption:` (reuses the api key) instead of
+  `password: ${ota_password}`; removes ESPHome's warning "'ota' password
+  wastes significant flash and RAM". `ota_password` substitution is no longer
+  used. First install over the old password firmware may need one USB flash.
+
+## 2026-12-05 (manual tune/phrase test in the robot package)
+- `esphome/neato_audio.yaml`: number `tune_number_<name>` / `phrase_number_<name>`,
+  buttons `play_tune`, `next_tune`, `play_phrase` (plays a chosen file from
+  /01 or /02, stops the whistle loop first). The bench build had this; the
+  production package only had random tune + random phrase, so single tunes
+  could not be tested on the robot.
+
+## 2026-12-05 (HA device page: sub-devices)
+- Our entities are grouped into ESPHome sub-devices (`devices:` with
+  `relation: via`, `device_id` on each entity): `<name> talk` (whistle, talk,
+  volume, say something, shut up, busy, theme), `<name> drive` (drive mode,
+  pad buttons, throttle, steer), `<name> lidar and sensors` (LiDAR, map stream,
+  sensor poll, raw sensors, guard). fang's own entities stay on the main
+  device. Reason: one long "Controls" list was hard to use.
+  `esphome config` passes; compile and HA behaviour untested.
+- Expect new entity IDs for the moved entities (entity keys / device change):
+  rename them in the HA entity registry and update dashboards, see
+  troubleshooting.
+
+## 2026-12-05 (fix compile error in set_theme)
+- `esphome/neato_audio.yaml`: `std::min<int>` / `std::max<int>` in the
+  `set_theme` action (int32_t vs int did not compile). See troubleshooting.
+
+## 2026-12-05 (vacuum1 board swap, SD card build)
+- vacuum1's ESP32-C3 replaced by a board with a working 5V pin: now power
+  variant B (buck 5 V -> ESP 5V pin + DFPlayer, header 3V3 unused). Same
+  pins (GPIO4/5/3 for the DFPlayer, GPIO7/6 robot UART).
+- New `tools/copy_sd_card.sh` (macOS: FAT32 check, sorted copy, removes
+  `._*` files, count check, eject) and `docs/sd-card-build.md`.
+- vacuum1 card assembled: /01 4 test tones, /02 16 phrases, /11 8 Christmas
+  phrases (leveled with level_phrases.py --theme 11), /ADVERT 24.
+- Device YAML now uses the top audio branch (themes + conversations);
+  `esphome config` passes with ESPHome 2026.11.2.
+- Troubleshooting: new board = new MAC = new HA entity IDs (see there).
+
 ## 2026-12-05 (robot conversations)
 - New `docs/conversations.md`, `phrases/conversations.txt`: 6 everyday and
   4 themed dialogues between the robots (62 lines). Plan stage: no audio,

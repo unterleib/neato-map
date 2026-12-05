@@ -176,3 +176,31 @@ With the same voice recipe, 6 of 22 phrases came out British or American.
 A stronger accent description did not fix them by ear; they were dropped.
 Keep Spanish words in every phrase and check each file by ear before it goes
 on the card. Details in `docs/voice-phrases.md`.
+
+## New ESP board: all entities come back with new IDs (2026-12-05)
+After swapping a robot's ESP32-C3 the device re-joined Home Assistant with
+new entities named `<area>_<name>_...` (e.g. `binary_sensor.<area>_vacuum1_ext_power_present`)
+and the old ones were gone. Cause: ESPHome entity unique IDs contain the MAC
+address, so a new board = new entities, and HA now prefixes new entity IDs
+with the area. Automations, the template vacuum and dashboards still used
+the old IDs and showed nothing. Fix: rename the entity IDs back in the
+entity registry (Settings > Entities, or the HA API), dropping the area
+prefix. Add-on entities whose IDs already contained the area keep them.
+To avoid it: rename the entities right after the new board is adopted,
+before anything else, or keep the old board's ESP (same MAC) when possible.
+
+## Compile error `no matching function for call to 'min(int32_t&, int)'` (2026-12-05)
+First real compile of the themes code in the HA ESPHome add-on failed in
+`set_theme`: `std::min(tunes, 99)` mixes `int32_t` (long on ESP-IDF) with
+`int`. `esphome config` does not compile C++, so it passed. Fix: explicit
+`std::min<int>` / `std::max<int>`. Lesson: a lambda change is only verified
+by a real compile; the add-on log is the test.
+
+## Warning: 'ota' password wastes significant flash and RAM (2026-12-05)
+Came from our `fang_gen2.yaml` (copied from fang's gen2.yaml), which set
+`ota: password:`. With an api encryption key present ESPHome prefers
+`ota: encryption:` (no extra mbedTLS cost). Fixed there. Switching a device
+that currently runs password-OTA firmware: the first wireless install can be
+rejected (the old firmware still asks for the password); flash once over
+USB (web.esphome.io, "Manual download" > factory image), later installs are
+wireless again.

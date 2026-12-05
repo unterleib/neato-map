@@ -79,6 +79,10 @@ globals:
     initial_value: "0"
 
 esphome:
+  devices:
+    - id: dev_talk
+      name: "${name} talk"
+      relation: via
   on_boot:
     - priority: -200
       then:
@@ -119,13 +123,14 @@ api:
             // up to 99 tunes and 99 phrases per theme
             bool ok = folder >= 10 && folder <= 29;
             id(theme_folder) = ok ? folder : 0;
-            id(theme_tunes) = ok ? std::max(0, std::min(tunes, 99)) : 0;
-            id(theme_phrases) = ok ? std::max(0, std::min(phrases, 99)) : 0;
-            id(theme_mix) = std::max(0, std::min(mix, 100));
+            id(theme_tunes) = ok ? std::max<int>(0, std::min<int>(tunes, 99)) : 0;
+            id(theme_phrases) = ok ? std::max<int>(0, std::min<int>(phrases, 99)) : 0;
+            id(theme_mix) = std::max<int>(0, std::min<int>(mix, 100));
         - component.update: audio_theme
 
 binary_sensor:
   - platform: gpio
+    device_id: dev_talk
     id: audio_busy
     name: "mp3_busy_${name}"
     entity_category: diagnostic
@@ -138,6 +143,7 @@ binary_sensor:
 
 switch:
   - platform: template
+    device_id: dev_talk
     id: audio_whistle
     name: "whistle_${name}"
     icon: mdi:music-note
@@ -148,6 +154,7 @@ switch:
     on_turn_off:
       - dfplayer.stop
   - platform: template
+    device_id: dev_talk
     id: audio_talk
     name: "talk_${name}"
     icon: mdi:account-voice
@@ -156,6 +163,7 @@ switch:
 
 sensor:
   - platform: template
+    device_id: dev_talk
     id: audio_theme
     name: "audio_theme_${name}"
     icon: mdi:calendar-star
@@ -166,6 +174,7 @@ sensor:
 
 number:
   - platform: template
+    device_id: dev_talk
     id: audio_volume
     name: "volume_${name}"
     icon: mdi:volume-high
@@ -177,9 +186,58 @@ number:
     optimistic: true
     on_value:
       - dfplayer.set_volume: !lambda 'return (int) x;'
+  # manual tune test: pick a number, press play_tune (docs/audio.md)
+  - platform: template
+    device_id: dev_talk
+    id: audio_tune_number
+    name: "tune_number_${name}"
+    icon: mdi:numeric
+    min_value: 1
+    max_value: ${tune_count}
+    step: 1
+    initial_value: 1
+    optimistic: true
+  - platform: template
+    device_id: dev_talk
+    id: audio_phrase_number
+    name: "phrase_number_${name}"
+    icon: mdi:numeric
+    min_value: 1
+    max_value: ${phrase_count}
+    step: 1
+    initial_value: 1
+    optimistic: true
 
 button:
   - platform: template
+    device_id: dev_talk
+    name: "play_tune_${name}"
+    icon: mdi:play
+    on_press:
+      - switch.turn_off: audio_whistle     # also stops what plays now
+      - delay: 300ms
+      - lambda: 'id(dfp).play_folder(1, (int) id(audio_tune_number).state);'
+  - platform: template
+    device_id: dev_talk
+    name: "next_tune_${name}"
+    icon: mdi:skip-next
+    on_press:
+      - switch.turn_off: audio_whistle
+      - delay: 300ms
+      - lambda: |-
+          int n = (int) id(audio_tune_number).state % ${tune_count} + 1;
+          id(audio_tune_number).publish_state(n);
+          id(dfp).play_folder(1, n);
+  - platform: template
+    device_id: dev_talk
+    name: "play_phrase_${name}"
+    icon: mdi:comment-play
+    on_press:
+      - switch.turn_off: audio_whistle
+      - delay: 300ms
+      - lambda: 'id(dfp).play_folder(2, (int) id(audio_phrase_number).state);'
+  - platform: template
+    device_id: dev_talk
     name: "say_something_${name}"
     icon: mdi:comment-quote
     on_press:
@@ -187,6 +245,7 @@ button:
           id: audio_say
           n: 0
   - platform: template
+    device_id: dev_talk
     name: "shut_up_${name}"
     icon: mdi:volume-off
     on_press:

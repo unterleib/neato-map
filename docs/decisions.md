@@ -59,3 +59,12 @@ exploration is a later, separately tested step.
   clashes with default phrases (`0001`-`0099`) or themes (`1000`-`2999`).
 - Only when both robots clean; dropped the moment one stops. Max 2 per run.
 
+- 2026-12-05: a robot's device YAML points at the top of the stacked audio
+  branches (MP3 + themes + conversations) instead of the first one, so the
+  SD card can already carry theme folders. The extra actions do nothing
+  until Home Assistant calls them.
+- 2026-12-05: group our add-on entities as ESPHome sub-devices (talk, drive,
+  lidar and sensors) instead of using entity_category: HA shows them as
+  separate cards under the robot, not one long Controls list.
+  entity_category only moves things to "Configuration"/"Diagnostic", which
+  would hide the controls.

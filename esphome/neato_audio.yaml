@@ -13,11 +13,21 @@
 #   esphome.<name>_whistle_start    start the tune loop
 #   esphome.<name>_whistle_stop     stop everything
 #   esphome.<name>_say_phrase  n:   phrase n, or 0 for a random one
+#   esphome.<name>_set_theme  folder, tunes, phrases, mix:
+#       holiday/season theme (docs/themes.md). folder 10-29 = theme folder on
+#       the SD card, 0 = default. tunes/phrases = file counts in that folder
+#       (tunes 001.., phrases 101..; 0 tunes = keep the default tunes).
+#       mix = % of random phrases taken from the theme, the rest are default.
+#       Kept across reboots.
 #
 # How it plays: a tune from /01 loops (next random tune when one ends). A phrase
 # while a tune plays is sent as an "advert" (/ADVERT): the tune pauses, the
 # phrase plays, the tune resumes where it was. With no tune playing the same
 # phrase is played from /02.
+#
+# Themes: tunes come from /<folder>/001.. instead of /01; a themed phrase is
+# /<folder>/1KK.mp3 (nothing playing) or /ADVERT/<folder>KK.mp3 (over a tune),
+# e.g. theme 11 phrase 3 = /11/103.mp3 and /ADVERT/1103.mp3.
 
 substitutions:
   tune_count: "4"
@@ -47,6 +57,24 @@ dfplayer:
           then:
             - script.execute: audio_play_tune
 
+globals:
+  - id: theme_folder            # 0 = default (/01 tunes, /02 phrases)
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: theme_tunes
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: theme_phrases
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: theme_mix
+    type: int
+    restore_value: true
+    initial_value: "0"
+
 esphome:
   on_boot:
     - priority: -200
@@ -69,6 +97,22 @@ api:
         - script.execute:
             id: audio_say
             n: !lambda 'return n;'
+    - action: set_theme
+      variables:
+        folder: int
+        tunes: int
+        phrases: int
+        mix: int
+      then:
+        - lambda: |-
+            // ADVERT names are 4 digits (folder*100 + phrase): folder 10-29,
+            // up to 99 tunes and 99 phrases per theme
+            bool ok = folder >= 10 && folder <= 29;
+            id(theme_folder) = ok ? folder : 0;
+            id(theme_tunes) = ok ? std::max(0, std::min(tunes, 99)) : 0;
+            id(theme_phrases) = ok ? std::max(0, std::min(phrases, 99)) : 0;
+            id(theme_mix) = std::max(0, std::min(mix, 100));
+        - component.update: audio_theme
 
 binary_sensor:
   - platform: gpio
@@ -99,6 +143,16 @@ switch:
     icon: mdi:account-voice
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
+
+sensor:
+  - platform: template
+    id: audio_theme
+    name: "audio_theme_${name}"
+    icon: mdi:calendar-star
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: never
+    lambda: 'return id(theme_folder);'
 
 number:
   - platform: template
@@ -133,9 +187,11 @@ script:
   - id: audio_play_tune
     mode: restart
     then:
-      - dfplayer.play_folder:
-          folder: 1
-          file: !lambda 'return 1 + (int)(random_uint32() % ${tune_count});'
+      - lambda: |-
+          if (id(theme_folder) > 0 && id(theme_tunes) > 0)
+            id(dfp).play_folder(id(theme_folder), 1 + (int)(random_uint32() % id(theme_tunes)));
+          else
+            id(dfp).play_folder(1, 1 + (int)(random_uint32() % ${tune_count}));
 
   - id: audio_say
     mode: single
@@ -147,16 +203,27 @@ script:
             switch.is_on: audio_talk
           then:
             - lambda: |-
-                int k = n;
-                if (k < 1 || k > ${phrase_count}) k = 1 + (int)(random_uint32() % ${phrase_count});
+                int k = n, folder = 0;          // folder 0 = default /02
+                if (k < 1 || k > ${phrase_count}) {
+                  if (id(theme_folder) > 0 && id(theme_phrases) > 0 &&
+                      (int)(random_uint32() % 100) < id(theme_mix)) {
+                    folder = id(theme_folder);  // themed phrase
+                    k = 1 + (int)(random_uint32() % id(theme_phrases));
+                  } else {
+                    k = 1 + (int)(random_uint32() % ${phrase_count});
+                  }
+                }
                 if (id(audio_busy).state) {
-                  // tune playing: "advert" (cmd 0x13, /ADVERT/000k.mp3) pauses
+                  // tune playing: "advert" (cmd 0x13, /ADVERT/NNNN.mp3) pauses
                   // it, plays the phrase, then the tune resumes
-                  uint8_t hi = (k >> 8) & 0xFF, lo = k & 0xFF;
+                  int a = folder ? folder * 100 + k : k;
+                  uint8_t hi = (a >> 8) & 0xFF, lo = a & 0xFF;
                   uint16_t cs = (uint16_t)(0 - (0xFF + 0x06 + 0x13 + 0x00 + hi + lo));
                   const uint8_t f[10] = {0x7E, 0xFF, 0x06, 0x13, 0x00, hi, lo,
                                          (uint8_t)(cs >> 8), (uint8_t)(cs & 0xFF), 0xEF};
                   id(uart_dfplayer).write_array(f, 10);
                 } else {
-                  id(dfp).play_folder(2, k);   // nothing playing: /02/00k.mp3
+                  // nothing playing: /02/00k.mp3 or /<folder>/1kk.mp3
+                  if (folder) id(dfp).play_folder(folder, 100 + k);
+                  else id(dfp).play_folder(2, k);
                 }

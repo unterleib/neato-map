@@ -1,0 +1,119 @@
+# Holiday / season / birthday themes for the MP3 player (docs/themes.md).
+# Everything here can be made in the HA UI; no configuration.yaml edits.
+#
+# Priority: birthday today > holiday by date > season > default.
+#
+# 1) HELPER  Settings > Devices & services > Helpers > Create helper > Toggle
+#    Name: "Neatos Birthday Today"  -> input_boolean.neatos_birthday_today
+#
+# 2) HELPER  Create helper > Template > Template sensor
+#    Name: "Neatos Audio Theme"     -> sensor.neatos_audio_theme
+#    State template: the block below (between the ---- lines).
+#    ----
+#    {%- set n = now() -%}
+#    {%- set md = n.month * 100 + n.day -%}
+#    {%- set tg = 22 + (3 - n.replace(month=11, day=1).weekday()) % 7 -%}
+#    {%- if is_state('input_boolean.neatos_birthday_today', 'on') %}Birthday
+#    {%- elif md >= 1231 or md <= 101 %}New Year
+#    {%- elif md >= 1201 or md <= 106 %}Christmas
+#    {%- elif md in [213, 214] %}Valentine's Day
+#    {%- elif md in [505, 915, 916] %}Fiesta Mexicana
+#    {%- elif md in [703, 704] %}Fourth of July
+#    {%- elif 1025 <= md <= 1102 %}Halloween
+#    {%- elif n.month == 11 and n.day in [tg, tg + 1] %}Thanksgiving
+#    {%- elif 601 <= md <= 1130 %}Hurricane Season
+#    {%- elif 107 <= md <= 415 %}Snowbird Season
+#    {%- else %}Default{% endif -%}
+#    ----
+#    (tg = 4th Thursday of November = Thanksgiving, plus the Friday after)
+#
+# 3) AUTOMATIONS below: Settings > Automations > Create automation > three dots
+#    > Edit in YAML, paste ONE automation (without the leading "- "), Save.
+#    Replace calendar.<your_calendar> and vacuum1 / vacuum2.
+
+# A) Birthday check: looks at today's events in your calendars. Any event whose
+#    title, description or location contains "birthday", "cumple" or
+#    "geburtstag" (any case) turns the birthday theme on for the whole day.
+#    Events can be all-day or timed. Runs after midnight, every hour (so a
+#    birthday added today counts) and at HA start.
+- alias: "Neatos - Birthday check"
+  mode: single
+  triggers:
+    - trigger: time_pattern
+      hours: "/1"
+      minutes: 1
+    - trigger: homeassistant
+      event: start
+  actions:
+    - action: calendar.get_events
+      target:
+        entity_id: [calendar.<your_calendar>]     # one or more calendars
+      data:
+        start_date_time: "{{ today_at('00:00') }}"
+        end_date_time: "{{ today_at('00:00') + timedelta(days=1) }}"
+      response_variable: cal
+    - variables:
+        bday: >-
+          {% set ns = namespace(hit=false) %}
+          {% for c in cal.values() %}{% for e in c.events %}
+            {% set txt = [e.summary, e.description, e.location] | select | join(' ') %}
+            {% if txt is search('birthday|cumple|geburtstag', ignorecase=true) %}
+              {% set ns.hit = true %}{% endif %}
+          {% endfor %}{% endfor %}
+          {{ ns.hit }}
+    - action: "input_boolean.turn_{{ 'on' if bday else 'off' }}"
+      target:
+        entity_id: input_boolean.neatos_birthday_today
+
+# B) Send the theme to both robots when it changes (midnight, birthday).
+#    The robot keeps it across reboots; automation 1 in audio_automations.yaml
+#    also sends it at every clean start, so an offline robot catches up.
+- alias: "Neatos - Send audio theme"
+  mode: queued
+  triggers:
+    - trigger: state
+      entity_id: sensor.neatos_audio_theme
+  actions:
+    - repeat:
+        for_each: [vacuum1, vacuum2]
+        sequence:
+          - action: script.neatos_set_audio_theme
+            continue_on_error: true
+            data:
+              robot: "{{ repeat.item }}"
+
+# C) SCRIPT  Settings > Automations & scenes > Scripts > Add script > Edit in
+#    YAML. Script id: neatos_set_audio_theme. THE THEME TABLE LIVES HERE:
+#    after copying new files to the SD cards, update the counts.
+#      folder  = folder on the SD card (docs/themes.md)
+#      tunes   = files 001.. in that folder (0 = keep the default tunes)
+#      phrases = files 101.. in that folder (same count on both robots)
+#      mix     = % of random phrases from the theme, rest are default phrases
+#
+# alias: "Neatos - Set audio theme"
+# mode: parallel
+# fields:
+#   robot:
+#     description: ESPHome device name, e.g. vacuum1
+#     required: true
+# variables:
+#   themes:
+#     Default:            {folder: 0,  tunes: 0, phrases: 0, mix: 0}
+#     Birthday:           {folder: 10, tunes: 2, phrases: 8, mix: 80}
+#     Christmas:          {folder: 11, tunes: 3, phrases: 8, mix: 70}
+#     New Year:           {folder: 12, tunes: 1, phrases: 8, mix: 70}
+#     Valentine's Day:    {folder: 13, tunes: 2, phrases: 8, mix: 70}
+#     Fiesta Mexicana:    {folder: 14, tunes: 3, phrases: 8, mix: 70}
+#     Fourth of July:     {folder: 15, tunes: 3, phrases: 8, mix: 70}
+#     Halloween:          {folder: 16, tunes: 4, phrases: 8, mix: 70}
+#     Thanksgiving:       {folder: 17, tunes: 2, phrases: 8, mix: 70}
+#     Hurricane Season:   {folder: 20, tunes: 0, phrases: 6, mix: 30}
+#     Snowbird Season:    {folder: 21, tunes: 0, phrases: 6, mix: 30}
+#   t: "{{ themes.get(states('sensor.neatos_audio_theme'), themes['Default']) }}"
+# sequence:
+#   - action: "esphome.{{ robot }}_set_theme"
+#     data:
+#       folder: "{{ t.folder }}"
+#       tunes: "{{ t.tunes }}"
+#       phrases: "{{ t.phrases }}"
+#       mix: "{{ t.mix }}"

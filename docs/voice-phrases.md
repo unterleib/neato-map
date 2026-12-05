@@ -38,6 +38,18 @@ about 0.02 credits per phrase (2026-11-30). Format `mp3`, `language: en`.
 `instruction` is limited to 128 characters. Higgsfield runs at most 6 jobs at
 once; submit larger sets in groups of 6.
 
+### vacuum1 voice v2 (2026-12-05, used for themed phrases)
+The first recipe drifted to an American accent on new lines. The owner
+picked this one: a native Spanish speaker speaking English, not an English
+speaker trying Spanish.
+
+| | vacuum1 v2 |
+|---|---|
+| `voice_type` / `voice_id` / `seed` | `preset` / `75e72cd5-011b-4130-a474-e8b1ab341f04` / `7` |
+| `language` | omitted (auto). The model has no Spanish option; `en` pushes it to an American accent |
+| `speech_rate` | `0.85` |
+| `instruction` | `Older Latina, native Spanish speaker, learned English late, thick Latin American accent, low raspy, deadpan, tired, blunt` |
+
 ## Loudness
 
 Phrases must be as loud as the tunes, because they interrupt them. The tunes
@@ -57,6 +69,9 @@ After changing the number of phrases, set `phrase_count` in that robot's
 device YAML (and in the bench YAML when testing there).
 
 ## Phrase lists
+
+Themed phrases (holidays, seasons, birthdays): `phrases/themes_vacuum1.txt`,
+`phrases/themes_vacuum2.txt`, see [themes.md](themes.md).
 
 ### vacuum1 (grumpy)
 | # | Phrase |
@@ -119,3 +134,10 @@ device YAML (and in the bench YAML when testing there).
   fit the home.
 - MP3 download links from the TTS service could not be fetched from the
   cloud work environment (proxy). Download them on a normal computer.
+- Themed set, 2026-12-05: the first vacuum1 test line ("Feliz Navidad. Now
+  move, I have pine needles everywhere.") came out with an American accent
+  with the unchanged voice recipe. A retake with a Spanish opener, short
+  broken English and a Spanish closer kept the accent and was approved, so
+  all vacuum1 themed lines were rewritten in that style. vacuum2's test line
+  was fine as written. Cloning the voice from the 16 approved phrases was
+  prepared as a fallback (sample built) but not needed.

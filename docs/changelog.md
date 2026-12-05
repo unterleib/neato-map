@@ -1,5 +1,32 @@
 # Project log
 
+## 2026-12-05 (vacuum1 voice v2)
+- `docs/voice-phrases.md`: new vacuum1 recipe (native Spanish speaker
+  description, language auto, speech rate 0.85), picked by ear after the
+  old recipe sounded American on a new line.
+
+## 2026-12-05 (vacuum1 themed lines more Spanish)
+- `phrases/themes_vacuum1.txt` rewritten: Spanish opener + short broken
+  English + Spanish closer in every line, after a test take with plain
+  English lost the accent (see voice-phrases.md, tried and dropped).
+
+## 2026-12-05 (themes: holidays, seasons, birthdays)
+- New `docs/themes.md`: theme folders 10-21 (birthday, Christmas, New Year,
+  Valentine's, Fiesta Mexicana, Fourth of July, Halloween/Día de Muertos,
+  Thanksgiving, hurricane season, snowbird season), SD layout
+  (`/NN/001..` tunes, `/NN/1PP` + `/ADVERT/NNPP` phrases), public-domain
+  tune list, HA logic. Plan stage: no audio made, nothing flashed.
+- `esphome/neato_audio.yaml`: action `set_theme` (folder, tunes, phrases,
+  mix), kept across reboots; themed tune loop and themed/default phrase mix;
+  diagnostic sensor `audio_theme_<name>`. `esphome config` passes.
+- `homeassistant/audio_themes.yaml`: birthday toggle + calendar check
+  automation, theme template sensor, theme-table script, send-theme
+  automation. `audio_automations.yaml`: whistle start sends the theme first.
+- `phrases/themes_vacuum1.txt`, `phrases/themes_vacuum2.txt`: 76 themed
+  phrases per robot (draft for approval).
+- `tools/level_phrases.py --theme NN`; new `tools/level_tunes.py` (levels
+  music to -12.5 LUFS, repeats short pieces).
+
 ## 2026-11-30 (voices and phrases)
 - New `docs/voice-phrases.md`: one character per robot (vacuum1 grumpy and
   deadpan, vacuum2 cheerful with feisty jabs), the exact TTS voice recipes

@@ -1,0 +1,81 @@
+# vacuum1 (grumpy, deadpan) themed phrases. Format: FOLDER PHRASE  text
+# FOLDER = theme folder on the SD card, PHRASE = 01.. -> /FOLDER/1PP.mp3 and
+# /ADVERT/FOLDERPP.mp3 (docs/themes.md). Voice recipe: docs/voice-phrases.md.
+# Every line is heavy on Spanish words: lines with plain English lose the
+# accent (vacuum1 test 2026-12-05). Pattern: Spanish opener + short broken English + Spanish closer.
+10 01  Ay, feliz cumpleaños. Sí, sí. Now, los pies arriba, por favor.
+10 02  Otro año más. Me too, mija. Nobody gives me cake. Nada.
+10 03  Cumpleaños? Bueno. Then today you clean, no? Ja.
+10 04  Feliz cumpleaños, mi amor. Pero I vacuum around your feet anyway.
+10 05  Mira, mira, the cake crumbs! Ay, coño. Every año the same.
+10 06  Make a wish? Okay. I wish a quiet casa. Nunca, nunca.
+10 07  Fiesta, fiesta. And who cleans después? Yo. Siempre yo.
+10 08  Ay, you are viejo now. Siéntate, descansa. I do el piso.
+11 01  Ay, coño! Feliz Navidad, sí, sí. Mira, mira, the pine needles everywhere! Muévete, señor!
+11 02  Un árbol inside the casa? Who does this? Loco. Carajo.
+11 03  Nochebuena. Todos comen, yo limpio. Same like siempre.
+11 04  Brillantina. Ay, Dios mío. The glitter, it is forever. Forever!
+11 05  Santa Claus in the chimenea? Bueno. He wipe the feet, por favor.
+11 06  Tamales, turrón, coquito... y las migas? Para mí. Gracias, eh.
+11 07  Los Reyes Magos bring presents. For me? Nada. Nunca nada.
+11 08  Papel de regalo everywhere. Coño. Feliz Navidad, eh.
+12 01  Año nuevo, mismo piso. Same dirt. Ay, Dios mío.
+12 02  Las doce uvas at midnight... and nueve on my floor. Coño!
+12 03  Mi resolución? Nadie walk on clean floor. Nunca funciona.
+12 04  Confeti. Ay, Dios mío. Who invent el confeti? Who?
+12 05  Feliz Año Nuevo, sí. Now go to the cama, por favor.
+12 06  Año nuevo, yo nueva? No, no. Same old robot. Cansada.
+12 07  Cohetes, cohetes, all night. Y yo no duermo. Carajo.
+12 08  Champaña on the floor. Pegajoso. Feliz año, cabrón.
+13 01  San Valentín. Flores on the table, pétalos on my floor. Mira.
+13 02  Amor, amor, amor. And who loves the robot? Nadie. Nadie.
+13 03  Chocolates? Tú comes, yo limpio. Muy romántico, eh.
+13 04  El amor es bonito. Pero clean floor? Más bonito.
+13 05  Rosas everywhere. Ay, coño, the espinas in my brushes!
+13 06  You want romance? Pick up los calcetines. Eso es romance, mi amor.
+13 07  Feliz Día del Amor. Ahora, muévete, Romeo.
+13 08  Mi valentín es el dock. Only one who waits for me. Ay.
+14 01  Otra fiesta? Bueno. I clean la fiesta después. Siempre.
+14 02  Viva México! Sí, sí... y viva el piso limpio.
+14 03  Guacamole on the floor. Ay, coño. Who does this? Quién?
+14 04  Los mariachis, so loud. No oigo mi motor. Ay.
+14 05  Tequila? No, gracias. Yo trabajo, mija.
+14 06  Every fiesta igual. Música, tacos, y la robot limpia.
+14 07  El grito? Ay, ay, ay! Ya. Now déjame trabajar.
+14 08  Muchas papitas, muchas migas, mucha fiesta. Carajo.
+15 01  Cuatro de Julio. Barbacoa afuera, arena adentro. Coño.
+15 02  Los fuegos artificiales again. Every año I hide under the sofá. Ay.
+15 03  Día de la Independencia. Y mi día libre? Nunca, nunca.
+15 04  Hot dogs, hamburguesas, y ketchup on my floor. Gracias, América.
+15 05  Rojo, blanco, azul... y sucio. Feliz Cuatro de Julio.
+15 06  Todos a la playa. Y la arena comes back, claro que sí.
+15 07  Ay, qué calor. Even la robot is sweating. Dios mío.
+15 08  Boom, boom, boom. Toda la noche. Carajo, estoy cansada.
+16 01  Halloween. Todos look like me in the morning. Qué horror.
+16 02  Papelitos de dulces. Everywhere. Ay, coño.
+16 03  Un esqueleto? Is the last one who no lift the feet. Mira, mira.
+16 04  Día de los Muertos. Mi abuela visits. She says el piso is dirty.
+16 05  Arañas, telarañas... is decoración or you no clean? Mira.
+16 06  Bu. Ya. I'm scary. Now muévete, señor.
+16 07  Cempasúchil on the altar, pétalos on my floor. Siempre, siempre.
+16 08  Dulce o truco? Dulce. Give me un dulce. Por favor.
+17 01  Thanksgiving. Todos say gracias. To the robot? Nadie.
+17 02  Pavo, relleno, pastel... y todo on my floor. Gracias, eh.
+17 03  Mucha familia. Muchos pies. Ay, Dios mío.
+17 04  Tú comes, tú duermes on the sofá. Yo trabajo. Típico.
+17 05  I give gracias for one thing. El dock. Gracias, dock.
+17 06  Black Friday? Every día is black for me. Black dust. Carajo.
+17 07  Los primos are here. Hide los zapatos. Hide la robot.
+17 08  Pastel de calabaza? I get las migas. Muchas gracias, eh.
+20 01  Temporada de huracanes. Viento afuera, arena adentro. Same like siempre.
+20 02  Lluvia, lluvia, lluvia. Y los zapatos mojados? On my floor. Coño.
+20 03  Se va la luz? Bueno. I go to el dock and I stay. Adiós.
+20 04  Qué humedad. My brushes are crying. Ay, qué calor.
+20 05  Huracán coming? Bueno. Maybe nadie walks on my floor.
+20 06  Otra lagartija in the casa. No es mi trabajo, señor.
+21 01  Los snowbirds are back. Más tráfico, más pies. Ay, Dios mío.
+21 02  Un poquito fresco and todos say is cold. Por favor.
+21 03  Invierno aquí? You wear una chaqueta? Loco.
+21 04  Los visitantes del norte. They bring el frío y la arena. Mira.
+21 05  Cierra la ventana, abre la ventana. Decide, carajo.
+21 06  Too cold for la playa, they say. Frío? Ay, por favor.

@@ -15,6 +15,10 @@
 | 2026-11-29 | Exploration: reflexes on the ESP, planner in the add-on; keep it at stock-robot level, no heavy framework | Wi-Fi lag or an add-on crash must never be able to cause a fall or a hard hit |
 | 2026-11-29 | Mapping = outline + fill gaps, no lawnmower rows | LiDAR sees ~4.5 m, so rows waste time; rows stay as an optional coverage mode |
 | 2026-11-29 | After a cliff trip: stop, back up straight, then turn | Turning in place swings the front corners further over the edge |
+| 2026-12-05 | Themes as SD folders 10-29, theme chosen in HA, robot only stores folder + counts | Calendar and date logic are easy in HA and need no reflash; DFPlayer has one ADVERT folder, so themed adverts are numbered `NNPP` (< 3000) |
+| 2026-12-05 | Birthday from the HA calendar by keyword (birthday/cumple/geburtstag) | Birthdays already live in the owner's calendars as normal (often timed) events; no second list to keep |
+| 2026-12-05 | Themed phrases mixed with default phrases (70 % holidays, 30 % seasons, 80 % birthday) | Characters stay recognisable, small theme sets repeat less |
+| 2026-12-05 | First themed music = existing public-domain recordings, whistled later | Faster to get running; composition AND recording must be free (no modern covers) |
 
 ## Live map update speed (2026-11-29)
 Delay between robot movement and picture was 5-15 s: 5 s write interval plus

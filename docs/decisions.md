@@ -63,3 +63,8 @@ exploration is a later, separately tested step.
   branches (MP3 + themes + conversations) instead of the first one, so the
   SD card can already carry theme folders. The extra actions do nothing
   until Home Assistant calls them.
+- 2026-12-05: group our add-on entities as ESPHome sub-devices (talk, drive,
+  lidar and sensors) instead of using entity_category: HA shows them as
+  separate cards under the robot, not one long Controls list.
+  entity_category only moves things to "Configuration"/"Diagnostic", which
+  would hide the controls.

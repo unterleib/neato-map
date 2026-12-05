@@ -62,6 +62,7 @@ globals:
 
 switch:
   - platform: template
+    device_id: dev_lidar
     id: sensor_poll
     name: "sensor_poll_${name}"
     optimistic: true
@@ -80,17 +81,17 @@ interval:
                                                               : "GetDigitalSensors\n");
 
 sensor:
-  - {platform: template, id: drop_left,   name: "drop_left_${name}",   unit_of_measurement: mm, accuracy_decimals: 0}
-  - {platform: template, id: drop_right,  name: "drop_right_${name}",  unit_of_measurement: mm, accuracy_decimals: 0}
-  - {platform: template, id: wall_sensor, name: "wall_sensor_${name}", unit_of_measurement: mm, accuracy_decimals: 0}
-  - {platform: template, id: accel_z,     name: "accel_z_${name}",     unit_of_measurement: mG, accuracy_decimals: 0, entity_category: diagnostic}
-  - {platform: template, id: mag_left,    name: "mag_left_${name}",    accuracy_decimals: 0, entity_category: diagnostic}
-  - {platform: template, id: mag_right,   name: "mag_right_${name}",   accuracy_decimals: 0, entity_category: diagnostic}
+  - {platform: template, device_id: dev_lidar, id: drop_left,   name: "drop_left_${name}",   unit_of_measurement: mm, accuracy_decimals: 0}
+  - {platform: template, device_id: dev_lidar, id: drop_right,  name: "drop_right_${name}",  unit_of_measurement: mm, accuracy_decimals: 0}
+  - {platform: template, device_id: dev_lidar, id: wall_sensor, name: "wall_sensor_${name}", unit_of_measurement: mm, accuracy_decimals: 0}
+  - {platform: template, device_id: dev_lidar, id: accel_z,     name: "accel_z_${name}",     unit_of_measurement: mG, accuracy_decimals: 0, entity_category: diagnostic}
+  - {platform: template, device_id: dev_lidar, id: mag_left,    name: "mag_left_${name}",    accuracy_decimals: 0, entity_category: diagnostic}
+  - {platform: template, device_id: dev_lidar, id: mag_right,   name: "mag_right_${name}",   accuracy_decimals: 0, entity_category: diagnostic}
 
 binary_sensor:
-  - {platform: template, id: wheel_drop_left,  name: "wheel_drop_left_${name}"}
-  - {platform: template, id: wheel_drop_right, name: "wheel_drop_right_${name}"}
-  - {platform: template, id: bump_left_front,  name: "bump_left_front_${name}"}
-  - {platform: template, id: bump_right_front, name: "bump_right_front_${name}"}
-  - {platform: template, id: bump_left_side,   name: "bump_left_side_${name}"}
-  - {platform: template, id: bump_right_side,  name: "bump_right_side_${name}"}
+  - {platform: template, device_id: dev_lidar, id: wheel_drop_left,  name: "wheel_drop_left_${name}"}
+  - {platform: template, device_id: dev_lidar, id: wheel_drop_right, name: "wheel_drop_right_${name}"}
+  - {platform: template, device_id: dev_lidar, id: bump_left_front,  name: "bump_left_front_${name}"}
+  - {platform: template, device_id: dev_lidar, id: bump_right_front, name: "bump_right_front_${name}"}
+  - {platform: template, device_id: dev_lidar, id: bump_left_side,   name: "bump_left_side_${name}"}
+  - {platform: template, device_id: dev_lidar, id: bump_right_side,  name: "bump_right_side_${name}"}

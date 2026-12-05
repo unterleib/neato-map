@@ -79,6 +79,10 @@ globals:
     initial_value: "0"
 
 esphome:
+  devices:
+    - id: dev_talk
+      name: "${name} talk"
+      relation: via
   on_boot:
     - priority: -200
       then:
@@ -126,6 +130,7 @@ api:
 
 binary_sensor:
   - platform: gpio
+    device_id: dev_talk
     id: audio_busy
     name: "mp3_busy_${name}"
     entity_category: diagnostic
@@ -138,6 +143,7 @@ binary_sensor:
 
 switch:
   - platform: template
+    device_id: dev_talk
     id: audio_whistle
     name: "whistle_${name}"
     icon: mdi:music-note
@@ -148,6 +154,7 @@ switch:
     on_turn_off:
       - dfplayer.stop
   - platform: template
+    device_id: dev_talk
     id: audio_talk
     name: "talk_${name}"
     icon: mdi:account-voice
@@ -156,6 +163,7 @@ switch:
 
 sensor:
   - platform: template
+    device_id: dev_talk
     id: audio_theme
     name: "audio_theme_${name}"
     icon: mdi:calendar-star
@@ -166,6 +174,7 @@ sensor:
 
 number:
   - platform: template
+    device_id: dev_talk
     id: audio_volume
     name: "volume_${name}"
     icon: mdi:volume-high
@@ -180,6 +189,7 @@ number:
 
 button:
   - platform: template
+    device_id: dev_talk
     name: "say_something_${name}"
     icon: mdi:comment-quote
     on_press:
@@ -187,6 +197,7 @@ button:
           id: audio_say
           n: 0
   - platform: template
+    device_id: dev_talk
     name: "shut_up_${name}"
     icon: mdi:volume-off
     on_press:

@@ -39,6 +39,7 @@ script:
 
 switch:
   - platform: template
+    device_id: dev_drive
     id: drive_mode
     name: "drive_mode_${name}"
     optimistic: true
@@ -63,6 +64,7 @@ switch:
 
 button:
   - platform: template
+    device_id: dev_drive
     name: "drive_forward_${name}"
     on_press:
       - if:
@@ -73,6 +75,7 @@ button:
             - uart.write: {id: uart_bus, data: "SetMotor LWheelDist ${drive_step_mm} RWheelDist ${drive_step_mm} Speed ${drive_speed}\n"}
             - script.execute: drive_idle_timer
   - platform: template
+    device_id: dev_drive
     name: "drive_back_${name}"
     on_press:
       - if:
@@ -83,6 +86,7 @@ button:
             - uart.write: {id: uart_bus, data: "SetMotor LWheelDist -${drive_step_mm} RWheelDist -${drive_step_mm} Speed ${drive_speed}\n"}
             - script.execute: drive_idle_timer
   - platform: template
+    device_id: dev_drive
     name: "drive_turn_left_${name}"
     on_press:
       - if:
@@ -93,6 +97,7 @@ button:
             - uart.write: {id: uart_bus, data: "SetMotor LWheelDist -${turn_step_mm} RWheelDist ${turn_step_mm} Speed ${turn_speed}\n"}
             - script.execute: drive_idle_timer
   - platform: template
+    device_id: dev_drive
     name: "drive_turn_right_${name}"
     on_press:
       - if:
@@ -103,6 +108,7 @@ button:
             - uart.write: {id: uart_bus, data: "SetMotor LWheelDist ${turn_step_mm} RWheelDist -${turn_step_mm} Speed ${turn_speed}\n"}
             - script.execute: drive_idle_timer
   - platform: template
+    device_id: dev_drive
     name: "drive_stop_${name}"
     on_press:
       # Stop is always allowed, also when drive mode is off.
@@ -142,6 +148,7 @@ globals:
 
 number:
   - platform: template
+    device_id: dev_drive
     id: drive_throttle
     name: "drive_throttle_${name}"
     optimistic: true
@@ -157,6 +164,7 @@ number:
             id(joy_throttle) = x / 100.0f;
             id(joy_last_ms) = millis();
   - platform: template
+    device_id: dev_drive
     id: drive_steer
     name: "drive_steer_${name}"
     optimistic: true
@@ -221,3 +229,10 @@ interval:
             id(uart_bus).write_str("SetMotor LWheelDisable RWheelDisable\n");
             id(joy_moving) = false;
           }
+
+# sub-device: groups these entities on their own card on the HA device page
+esphome:
+  devices:
+    - id: dev_drive
+      name: "${name} drive"
+      relation: via

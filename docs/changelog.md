@@ -1,5 +1,17 @@
 # Project log
 
+## 2026-12-05 (HA device page: sub-devices)
+- Our entities are grouped into ESPHome sub-devices (`devices:` with
+  `relation: via`, `device_id` on each entity): `<name> talk` (whistle, talk,
+  volume, say something, shut up, busy, theme), `<name> drive` (drive mode,
+  pad buttons, throttle, steer), `<name> lidar and sensors` (LiDAR, map stream,
+  sensor poll, raw sensors, guard). fang's own entities stay on the main
+  device. Reason: one long "Controls" list was hard to use.
+  `esphome config` passes; compile and HA behaviour untested.
+- Expect new entity IDs for the moved entities (entity keys / device change):
+  rename them in the HA entity registry and update dashboards, see
+  troubleshooting.
+
 ## 2026-12-05 (fix compile error in set_theme)
 - `esphome/neato_audio.yaml`: `std::min<int>` / `std::max<int>` in the
   `set_theme` action (int32_t vs int did not compile). See troubleshooting.

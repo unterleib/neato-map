@@ -110,16 +110,19 @@ text_sensor:
 
 switch:
   - platform: template
+    device_id: dev_lidar
     id: lidar_enabled
     name: "lidar_enabled_${name}"
     optimistic: true
     restore_mode: ALWAYS_OFF
   - platform: template
+    device_id: dev_lidar
     id: lidar_force
     name: "lidar_scan_always_${name}"
     optimistic: true
     restore_mode: ALWAYS_OFF
   - platform: template
+    device_id: dev_lidar
     id: map_stream
     name: "map_stream_${name}"
     optimistic: true
@@ -137,10 +140,17 @@ interval:
                 data: "GetLDSScan\n"
 
 sensor:
-  - {platform: template, id: lidar_front,   name: "lidar_front_${name}",   unit_of_measurement: cm, accuracy_decimals: 0}
-  - {platform: template, id: lidar_left,    name: "lidar_left_${name}",    unit_of_measurement: cm, accuracy_decimals: 0}
-  - {platform: template, id: lidar_right,   name: "lidar_right_${name}",   unit_of_measurement: cm, accuracy_decimals: 0}
-  - {platform: template, id: lidar_back,    name: "lidar_back_${name}",    unit_of_measurement: cm, accuracy_decimals: 0}
-  - {platform: template, id: lidar_closest, name: "lidar_closest_${name}", unit_of_measurement: cm, accuracy_decimals: 0}
-  - {platform: template, id: lidar_closest_angle, name: "lidar_closest_angle_${name}", unit_of_measurement: "°", accuracy_decimals: 0}
-  - {platform: template, id: lidar_valid,   name: "lidar_valid_points_${name}", accuracy_decimals: 0, entity_category: diagnostic}
+  - {platform: template, device_id: dev_lidar, id: lidar_front,   name: "lidar_front_${name}",   unit_of_measurement: cm, accuracy_decimals: 0}
+  - {platform: template, device_id: dev_lidar, id: lidar_left,    name: "lidar_left_${name}",    unit_of_measurement: cm, accuracy_decimals: 0}
+  - {platform: template, device_id: dev_lidar, id: lidar_right,   name: "lidar_right_${name}",   unit_of_measurement: cm, accuracy_decimals: 0}
+  - {platform: template, device_id: dev_lidar, id: lidar_back,    name: "lidar_back_${name}",    unit_of_measurement: cm, accuracy_decimals: 0}
+  - {platform: template, device_id: dev_lidar, id: lidar_closest, name: "lidar_closest_${name}", unit_of_measurement: cm, accuracy_decimals: 0}
+  - {platform: template, device_id: dev_lidar, id: lidar_closest_angle, name: "lidar_closest_angle_${name}", unit_of_measurement: "°", accuracy_decimals: 0}
+  - {platform: template, device_id: dev_lidar, id: lidar_valid,   name: "lidar_valid_points_${name}", accuracy_decimals: 0, entity_category: diagnostic}
+
+# sub-device: groups these entities on their own card on the HA device page
+esphome:
+  devices:
+    - id: dev_lidar
+      name: "${name} lidar and sensors"
+      relation: via

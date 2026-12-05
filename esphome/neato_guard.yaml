@@ -138,5 +138,6 @@ interval:
 
 text_sensor:
   - platform: template
+    device_id: dev_lidar
     id: guard_reason
     name: "guard_last_trip_${name}"

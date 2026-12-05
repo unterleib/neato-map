@@ -119,9 +119,9 @@ api:
             // up to 99 tunes and 99 phrases per theme
             bool ok = folder >= 10 && folder <= 29;
             id(theme_folder) = ok ? folder : 0;
-            id(theme_tunes) = ok ? std::max(0, std::min(tunes, 99)) : 0;
-            id(theme_phrases) = ok ? std::max(0, std::min(phrases, 99)) : 0;
-            id(theme_mix) = std::max(0, std::min(mix, 100));
+            id(theme_tunes) = ok ? std::max<int>(0, std::min<int>(tunes, 99)) : 0;
+            id(theme_phrases) = ok ? std::max<int>(0, std::min<int>(phrases, 99)) : 0;
+            id(theme_mix) = std::max<int>(0, std::min<int>(mix, 100));
         - component.update: audio_theme
 
 binary_sensor:

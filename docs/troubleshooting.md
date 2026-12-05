@@ -188,3 +188,10 @@ entity registry (Settings > Entities, or the HA API), dropping the area
 prefix. Add-on entities whose IDs already contained the area keep them.
 To avoid it: rename the entities right after the new board is adopted,
 before anything else, or keep the old board's ESP (same MAC) when possible.
+
+## Compile error `no matching function for call to 'min(int32_t&, int)'` (2026-12-05)
+First real compile of the themes code in the HA ESPHome add-on failed in
+`set_theme`: `std::min(tunes, 99)` mixes `int32_t` (long on ESP-IDF) with
+`int`. `esphome config` does not compile C++, so it passed. Fix: explicit
+`std::min<int>` / `std::max<int>`. Lesson: a lambda change is only verified
+by a real compile; the add-on log is the test.

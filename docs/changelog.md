@@ -1,5 +1,9 @@
 # Project log
 
+## 2026-12-05 (fix compile error in set_theme)
+- `esphome/neato_audio.yaml`: `std::min<int>` / `std::max<int>` in the
+  `set_theme` action (int32_t vs int did not compile). See troubleshooting.
+
 ## 2026-12-05 (vacuum1 board swap, SD card build)
 - vacuum1's ESP32-C3 replaced by a board with a working 5V pin: now power
   variant B (buck 5 V -> ESP 5V pin + DFPlayer, header 3V3 unused). Same

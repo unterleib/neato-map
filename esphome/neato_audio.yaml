@@ -186,8 +186,56 @@ number:
     optimistic: true
     on_value:
       - dfplayer.set_volume: !lambda 'return (int) x;'
+  # manual tune test: pick a number, press play_tune (docs/audio.md)
+  - platform: template
+    device_id: dev_talk
+    id: audio_tune_number
+    name: "tune_number_${name}"
+    icon: mdi:numeric
+    min_value: 1
+    max_value: ${tune_count}
+    step: 1
+    initial_value: 1
+    optimistic: true
+  - platform: template
+    device_id: dev_talk
+    id: audio_phrase_number
+    name: "phrase_number_${name}"
+    icon: mdi:numeric
+    min_value: 1
+    max_value: ${phrase_count}
+    step: 1
+    initial_value: 1
+    optimistic: true
 
 button:
+  - platform: template
+    device_id: dev_talk
+    name: "play_tune_${name}"
+    icon: mdi:play
+    on_press:
+      - switch.turn_off: audio_whistle     # also stops what plays now
+      - delay: 300ms
+      - lambda: 'id(dfp).play_folder(1, (int) id(audio_tune_number).state);'
+  - platform: template
+    device_id: dev_talk
+    name: "next_tune_${name}"
+    icon: mdi:skip-next
+    on_press:
+      - switch.turn_off: audio_whistle
+      - delay: 300ms
+      - lambda: |-
+          int n = (int) id(audio_tune_number).state % ${tune_count} + 1;
+          id(audio_tune_number).publish_state(n);
+          id(dfp).play_folder(1, n);
+  - platform: template
+    device_id: dev_talk
+    name: "play_phrase_${name}"
+    icon: mdi:comment-play
+    on_press:
+      - switch.turn_off: audio_whistle
+      - delay: 300ms
+      - lambda: 'id(dfp).play_folder(2, (int) id(audio_phrase_number).state);'
   - platform: template
     device_id: dev_talk
     name: "say_something_${name}"

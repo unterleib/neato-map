@@ -1,5 +1,12 @@
 # Project log
 
+## 2026-12-05 (manual tune/phrase test in the robot package)
+- `esphome/neato_audio.yaml`: number `tune_number_<name>` / `phrase_number_<name>`,
+  buttons `play_tune`, `next_tune`, `play_phrase` (plays a chosen file from
+  /01 or /02, stops the whistle loop first). The bench build had this; the
+  production package only had random tune + random phrase, so single tunes
+  could not be tested on the robot.
+
 ## 2026-12-05 (HA device page: sub-devices)
 - Our entities are grouped into ESPHome sub-devices (`devices:` with
   `relation: via`, `device_id` on each entity): `<name> talk` (whistle, talk,

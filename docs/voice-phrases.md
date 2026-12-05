@@ -122,3 +122,10 @@ Themed phrases (holidays, seasons, birthdays): `phrases/themes_vacuum1.txt`,
   fit the home.
 - MP3 download links from the TTS service could not be fetched from the
   cloud work environment (proxy). Download them on a normal computer.
+- Themed set, 2026-12-05: the first vacuum1 test line ("Feliz Navidad. Now
+  move, I have pine needles everywhere.") came out with an American accent
+  with the unchanged voice recipe. A retake with a Spanish opener, short
+  broken English and a Spanish closer kept the accent and was approved, so
+  all vacuum1 themed lines were rewritten in that style. vacuum2's test line
+  was fine as written. Cloning the voice from the 16 approved phrases was
+  prepared as a fallback (sample built) but not needed.

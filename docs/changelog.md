@@ -1,5 +1,10 @@
 # Project log
 
+## 2026-12-05 (vacuum1 themed lines more Spanish)
+- `phrases/themes_vacuum1.txt` rewritten: Spanish opener + short broken
+  English + Spanish closer in every line, after a test take with plain
+  English lost the accent (see voice-phrases.md, tried and dropped).
+
 ## 2026-12-05 (themes: holidays, seasons, birthdays)
 - New `docs/themes.md`: theme folders 10-21 (birthday, Christmas, New Year,
   Valentine's, Fiesta Mexicana, Fourth of July, Halloween/Día de Muertos,

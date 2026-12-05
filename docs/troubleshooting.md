@@ -195,3 +195,12 @@ First real compile of the themes code in the HA ESPHome add-on failed in
 `int`. `esphome config` does not compile C++, so it passed. Fix: explicit
 `std::min<int>` / `std::max<int>`. Lesson: a lambda change is only verified
 by a real compile; the add-on log is the test.
+
+## Warning: 'ota' password wastes significant flash and RAM (2026-12-05)
+Came from our `fang_gen2.yaml` (copied from fang's gen2.yaml), which set
+`ota: password:`. With an api encryption key present ESPHome prefers
+`ota: encryption:` (no extra mbedTLS cost). Fixed there. Switching a device
+that currently runs password-OTA firmware: the first wireless install can be
+rejected (the old firmware still asks for the password); flash once over
+USB (web.esphome.io, "Manual download" > factory image), later installs are
+wireless again.

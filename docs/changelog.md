@@ -1,5 +1,11 @@
 # Project log
 
+## 2026-12-05 (OTA encryption instead of password)
+- `esphome/fang_gen2.yaml`: `ota: encryption:` (reuses the api key) instead of
+  `password: ${ota_password}`; removes ESPHome's warning "'ota' password
+  wastes significant flash and RAM". `ota_password` substitution is no longer
+  used. First install over the old password firmware may need one USB flash.
+
 ## 2026-12-05 (manual tune/phrase test in the robot package)
 - `esphome/neato_audio.yaml`: number `tune_number_<name>` / `phrase_number_<name>`,
   buttons `play_tune`, `next_tune`, `play_phrase` (plays a chosen file from

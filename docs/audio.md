@@ -55,6 +55,8 @@ Format FAT32 (MBR), one partition. Copy the folders in this layout:
   files (tunes: 4 placeholders; phrases: 16, see [voice-phrases.md](voice-phrases.md)).
 - Holiday/season/birthday themes add folders 10-29 and `/ADVERT/NNPP.mp3`,
   see [themes.md](themes.md).
+- Robot conversations add `/ADVERT/0DDL.mp3` and `/MP3/0DDL.mp3`
+  (0101-0999), see [conversations.md](conversations.md).
 - MP3, 44.1 kHz, mono, 128 kbit/s is plenty.
 - On a Mac, remove hidden `._*` files after copying, or the player counts them
   as tracks: `dot_clean -m /Volumes/<CARD>` (in Terminal).

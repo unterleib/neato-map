@@ -1,0 +1,114 @@
+# Robot-to-robot conversations (docs/conversations.md). Needs the say_line
+# action from esphome/neato_audio.yaml and the conversation files on both SD
+# cards. Everything is made in the HA UI; no configuration.yaml edits.
+# Replace vacuum1 / vacuum2 with your ESPHome device names.
+#
+# 1) HELPER  Settings > Devices & services > Helpers > Create helper > Toggle
+#    Name: "Neatos Conversation"  -> input_boolean.neatos_conversation
+#    On while the robots talk; random phrases (audio_automations.yaml, 2) wait.
+#
+# 2) SCRIPT  Settings > Automations & scenes > Scripts > Add script > three
+#    dots > Edit in YAML, paste the block below, Save. Script id:
+#    neatos_conversation. THE DIALOGUE TABLE LIVES HERE:
+#      dialogue: [[robot, line, seconds], ...]   robot 1 = vacuum1, 2 = vacuum2
+#      file on that robot's card = /ADVERT/0DDL.mp3 + /MP3/0DDL.mp3 (DD dialogue, L line)
+#      seconds = the line's real length; print them with
+#      python3 tools/line_lengths.py <sd_card>/MP3  after making the files.
+#      The values below are ESTIMATES from the text until the audio exists.
+
+alias: "Neatos - Conversation"
+mode: single
+fields:
+  dialogue:
+    description: "Dialogue number (10, 11 ...). Empty = random; themed on theme days."
+    required: false
+    selector:
+      number: {min: 10, max: 99}
+variables:
+  r1: vacuum1
+  r2: vacuum2
+  gap: 0.7                      # pause between two lines, seconds
+  everyday: [10, 11, 12, 13, 14, 15]
+  themed:                       # sensor.neatos_audio_theme -> themed dialogue
+    Birthday: 60
+    Christmas: 61
+    New Year: 62
+    Halloween: 66
+  theme_share: 60               # % chance of the themed dialogue on a theme day
+  dialogues:
+    10: [[1, 1, 1.5], [2, 2, 1.8], [1, 3, 3.5], [2, 4, 4.7], [1, 5, 5.4], [2, 6, 4.3], [1, 7, 4.0]]
+    11: [[2, 1, 1.3], [1, 2, 3.5], [2, 3, 3.9], [1, 4, 4.0], [2, 5, 3.4], [1, 6, 4.0]]
+    12: [[2, 1, 3.4], [1, 2, 4.5], [2, 3, 3.4], [1, 4, 3.0], [2, 5, 1.8], [1, 6, 4.5]]
+    13: [[1, 1, 1.0], [2, 2, 1.3], [1, 3, 3.5], [2, 4, 3.9], [1, 5, 4.5], [2, 6, 3.4], [1, 7, 4.0]]
+    14: [[2, 1, 3.4], [1, 2, 4.5], [2, 3, 3.9], [1, 4, 4.0], [2, 5, 2.6], [1, 6, 4.0]]
+    15: [[1, 1, 3.5], [2, 2, 3.4], [1, 3, 4.5], [2, 4, 3.0], [1, 5, 3.5], [2, 6, 2.2], [1, 7, 3.5]]
+    60: [[2, 1, 2.6], [1, 2, 4.0], [2, 3, 2.2], [1, 4, 5.4], [2, 5, 3.9], [1, 6, 3.0]]
+    61: [[2, 1, 1.8], [1, 2, 4.9], [2, 3, 3.9], [1, 4, 3.0], [2, 5, 3.0], [1, 6, 4.0]]
+    62: [[1, 1, 3.0], [2, 2, 3.0], [1, 3, 4.5], [2, 4, 2.2], [1, 5, 4.0]]
+    66: [[2, 1, 4.3], [1, 2, 5.4], [2, 3, 2.6], [1, 4, 5.4], [2, 5, 3.4], [1, 6, 4.0]]
+  theme: "{{ states('sensor.neatos_audio_theme') }}"
+  pick: >-
+    {% set d = dialogue | default(0) | int(0) %}
+    {% if d in dialogues %}{{ d }}
+    {% elif theme in themed and themed[theme] in dialogues
+         and range(100) | random < theme_share %}{{ themed[theme] }}
+    {% else %}{{ everyday | random }}{% endif %}
+  lines: "{{ dialogues[pick | int] }}"
+sequence:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.neatos_conversation
+  - delay: 8                    # a random phrase that is playing ends first
+  - repeat:
+      for_each: "{{ lines }}"
+      sequence:
+        # abort: stop talking as soon as one robot is no longer cleaning
+        - condition: template
+          value_template: >-
+            {{ is_state('vacuum.' ~ r1, 'cleaning') and is_state('vacuum.' ~ r2, 'cleaning') }}
+        - action: "esphome.{{ r1 if repeat.item[0] == 1 else r2 }}_say_line"
+          continue_on_error: true
+          data:
+            n: "{{ (pick | int) * 10 + repeat.item[1] }}"
+        - wait_template: >-
+            {{ not (is_state('vacuum.' ~ r1, 'cleaning') and is_state('vacuum.' ~ r2, 'cleaning')) }}
+          timeout:
+            seconds: "{{ repeat.item[2] + gap }}"
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.neatos_conversation
+
+# 3) AUTOMATION  Settings > Automations > Create automation > three dots >
+#    Edit in YAML, paste, Save. Create it DISABLED until both robots are
+#    flashed and the cards hold the conversation files.
+#    Once both robots clean: first talk after 3-8 min, a second one 15-25 min
+#    later if they are still cleaning. Never more than 2 per run.
+#
+# alias: "Neatos - Conversation while cleaning"
+# mode: single
+# triggers:
+#   - trigger: state
+#     entity_id: [vacuum.vacuum1, vacuum.vacuum2]
+#     to: cleaning
+#     for: "00:01:00"
+# conditions:
+#   - condition: state
+#     entity_id: [vacuum.vacuum1, vacuum.vacuum2]
+#     state: cleaning
+# actions:
+#   - repeat:
+#       while:
+#         - condition: state
+#           entity_id: [vacuum.vacuum1, vacuum.vacuum2]
+#           state: cleaning
+#         - condition: template
+#           value_template: "{{ repeat.index <= 2 }}"
+#       sequence:
+#         - delay:
+#             seconds: "{{ range(180, 481) | random if repeat.index == 1 else range(900, 1501) | random }}"
+#         - if:
+#             - condition: state
+#               entity_id: [vacuum.vacuum1, vacuum.vacuum2]
+#               state: cleaning
+#           then:
+#             - action: script.neatos_conversation

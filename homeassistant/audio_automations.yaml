@@ -63,6 +63,13 @@
           - if:
               - condition: template
                 value_template: "{{ is_state(vac, 'cleaning') }}"
+              # not while the robots talk to each other (conversations.yaml);
+              # a toggle stuck on for 5 min (HA restart) is ignored
+              - condition: template
+                value_template: >-
+                  {% set c = states.input_boolean.neatos_conversation %}
+                  {{ c is none or c.state != 'on'
+                     or (now() - c.last_changed).total_seconds() > 300 }}
             then:
               - action: "esphome.{{ robot }}_say_phrase"
                 data:

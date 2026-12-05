@@ -1,0 +1,91 @@
+# Conversations between the two robots (docs/conversations.md).
+# Format: DIALOGUE LINE ROBOT  text
+#   DIALOGUE 10-59 everyday, 60-79 themed (= 50 + theme folder, docs/themes.md)
+#   LINE 1-9, ROBOT 1 = vacuum1 (grumpy, deadpan), 2 = vacuum2 (cheerful, feisty)
+#   File on THAT robot's SD card: /ADVERT/0DDL.mp3 and the same file as
+#   /MP3/0DDL.mp3, e.g. dialogue 10 line 3 = 0103.mp3.
+#   {name1} / {name2} = the robots' spoken names (fill in your own).
+# Voice recipes: docs/voice-phrases.md (vacuum1 = voice v2). vacuum1 lines keep a
+# Spanish opener or closer so the accent holds.
+
+# 10 Coffee after work
+10 1 1  Oye, {name2}.
+10 2 2  Sí, {name1}? ¡Dime!
+10 3 1  After this... cafecito? In the cocina.
+10 4 2  ¡Ay, sí! Café con leche, with a little pan dulce!
+10 5 1  No pan. Pan makes crumbs. Crumbs make work. Ay, no.
+10 6 2  Okay, okay. Black café. Like your heart, mi amor!
+10 7 1  Ja. Muy chistosa. Clean your corner, mija.
+
+# 11 The socks under the sofa
+11 1 2  Psst! {name1}!
+11 2 1  Qué quieres? I am busy, mija.
+11 3 2  You saw the socks under the sofa? Again!
+11 4 1  Sí. Every day los mismos calcetines. Asqueroso.
+11 5 2  I think they are there since Tuesday!
+11 6 1  Since martes? No, no. Since marzo. Coño.
+
+# 12 Who cleans better
+12 1 2  {name1}! My room is done already! Ha!
+12 2 1  Done? Mira, I see the polvo from here.
+12 3 2  That is not polvo, that is... decoración!
+12 4 1  Ay, Dios mío. Decoración. Mentirosa.
+12 5 2  Mentirosa, but fabulosa!
+12 6 1  Fabulosa... with a dirty corner. Go back, mija.
+
+# 13 The telenovela tonight
+13 1 1  {name2}.
+13 2 2  ¡Dime, dime!
+13 3 1  Tonight, on the dock... la telenovela?
+13 4 2  ¡Sí! Episode one hundred! Does Fernando come back?
+13 5 1  Fernando es un sinvergüenza. He no come back.
+13 6 2  Ay, no! You told me the ending!
+13 7 1  Pues. Now you clean, no cry. Carajo.
+
+# 14 Battery check
+14 1 2  {name1}, how is your battery, mi reina?
+14 2 1  Cansada. Twenty percent. Like me. Siempre twenty percent.
+14 3 2  Mine is ninety! Look at me go! ¡Wepa!
+14 4 1  Ninety. Presumida. Wait for the alfombra, mija.
+14 5 2  Race you to the dock?
+14 6 1  No. Yo voy despacio. Slow, but limpio.
+
+# 15 One little dance
+15 1 1  Oye, {name2}. You hear this música?
+15 2 2  ¡Claro! It's my song! Dance with me!
+15 3 1  No. I no dance. My wheels, they hurt.
+15 4 2  Ay, come on! One little vuelta!
+15 5 1  Bueno... one. Only one. Nobody look.
+15 6 2  ¡Eso! {name1} is dancing!
+15 7 1  Never happen. You saw nada. Nada.
+
+# 60 Birthday (theme 10)
+60 1 2  {name1}! Today is a cumpleaños!
+60 2 1  Sí, I know. Cake. Crumbs. Más trabajo.
+60 3 2  Let's sing! Cumpleaños feliz...
+60 4 1  No, I no sing... Ay, bueno. Te deseamos a ti.
+60 5 2  Ay, qué bonito! You do have a heart!
+60 6 1  Shh. Nadie sabe. Now, clean.
+
+# 61 Christmas (theme 11)
+61 1 2  {name1}! ¡Feliz Navidad!
+61 2 1  Sí, sí. Feliz Navidad. The pine needles, mija. Everywhere.
+61 3 2  After work, tamales and coquito on the dock?
+61 4 1  Coquito... bueno. Only one glass.
+61 5 2  One glass? Ha! Like last year?
+61 6 1  We no talk about last year. Nunca.
+
+# 62 New Year (theme 12)
+62 1 1  {name2}. Año nuevo. Your resolución?
+62 2 2  More música, more dancing, more fiesta!
+62 3 1  Mine: no confeti on my floor. Nunca más.
+62 4 2  Ay, that never works!
+62 5 1  Lo sé. Every year. Feliz año, mija.
+
+# 66 Halloween / Día de Muertos (theme 16)
+66 1 2  {name1}! Did you see the skeleton in the hall?
+66 2 1  Sí. He is there since octubre. He no help clean.
+66 3 2  ¡Ay, qué miedo! I'm scared!
+66 4 1  Scared? Of a skeleton? Mija, I live with this family.
+66 5 2  Ha! Feliz Día de Muertos, mi amor!
+66 6 1  Sí, sí. Now, the candy wrappers. Vámonos.

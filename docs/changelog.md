@@ -1,5 +1,10 @@
 # Project log
 
+## 2026-12-05 (vacuum1 voice v2)
+- `docs/voice-phrases.md`: new vacuum1 recipe (native Spanish speaker
+  description, language auto, speech rate 0.85), picked by ear after the
+  old recipe sounded American on a new line.
+
 ## 2026-12-05 (vacuum1 themed lines more Spanish)
 - `phrases/themes_vacuum1.txt` rewritten: Spanish opener + short broken
   English + Spanish closer in every line, after a test take with plain

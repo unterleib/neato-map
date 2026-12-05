@@ -176,3 +176,15 @@ With the same voice recipe, 6 of 22 phrases came out British or American.
 A stronger accent description did not fix them by ear; they were dropped.
 Keep Spanish words in every phrase and check each file by ear before it goes
 on the card. Details in `docs/voice-phrases.md`.
+
+## New ESP board: all entities come back with new IDs (2026-12-05)
+After swapping a robot's ESP32-C3 the device re-joined Home Assistant with
+new entities named `<area>_<name>_...` (e.g. `binary_sensor.<area>_vacuum1_ext_power_present`)
+and the old ones were gone. Cause: ESPHome entity unique IDs contain the MAC
+address, so a new board = new entities, and HA now prefixes new entity IDs
+with the area. Automations, the template vacuum and dashboards still used
+the old IDs and showed nothing. Fix: rename the entity IDs back in the
+entity registry (Settings > Entities, or the HA API), dropping the area
+prefix. Add-on entities whose IDs already contained the area keep them.
+To avoid it: rename the entities right after the new board is adopted,
+before anything else, or keep the old board's ESP (same MAC) when possible.

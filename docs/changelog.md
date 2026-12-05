@@ -1,5 +1,17 @@
 # Project log
 
+## 2026-12-05 (vacuum1 board swap, SD card build)
+- vacuum1's ESP32-C3 replaced by a board with a working 5V pin: now power
+  variant B (buck 5 V -> ESP 5V pin + DFPlayer, header 3V3 unused). Same
+  pins (GPIO4/5/3 for the DFPlayer, GPIO7/6 robot UART).
+- New `tools/copy_sd_card.sh` (macOS: FAT32 check, sorted copy, removes
+  `._*` files, count check, eject) and `docs/sd-card-build.md`.
+- vacuum1 card assembled: /01 4 test tones, /02 16 phrases, /11 8 Christmas
+  phrases (leveled with level_phrases.py --theme 11), /ADVERT 24.
+- Device YAML now uses the top audio branch (themes + conversations);
+  `esphome config` passes with ESPHome 2026.11.2.
+- Troubleshooting: new board = new MAC = new HA entity IDs (see there).
+
 ## 2026-12-05 (robot conversations)
 - New `docs/conversations.md`, `phrases/conversations.txt`: 6 everyday and
   4 themed dialogues between the robots (62 lines). Plan stage: no audio,

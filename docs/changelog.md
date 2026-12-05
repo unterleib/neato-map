@@ -1,5 +1,17 @@
 # Project log
 
+## 2026-12-05 (robot conversations)
+- New `docs/conversations.md`, `phrases/conversations.txt`: 6 everyday and
+  4 themed dialogues between the robots (62 lines). Plan stage: no audio,
+  nothing flashed, nothing created in HA.
+- `esphome/neato_audio.yaml`: action `say_line` (n = dialogue*10 + line),
+  `/ADVERT/0DDL.mp3` over a tune, `/MP3/0DDL.mp3` otherwise. `esphome config`
+  passes; not compiled or flashed.
+- New `homeassistant/conversations.yaml` (helper, script with the dialogue
+  table, automation) and `tools/line_lengths.py` (real line lengths).
+- `homeassistant/audio_automations.yaml`: random phrases skip while the
+  robots talk.
+
 ## 2026-12-05 (vacuum1 voice v2)
 - `docs/voice-phrases.md`: new vacuum1 recipe (native Spanish speaker
   description, language auto, speech rate 0.85), picked by ear after the

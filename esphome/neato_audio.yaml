@@ -19,6 +19,9 @@
 #       (tunes 001.., phrases 101..; 0 tunes = keep the default tunes).
 #       mix = % of random phrases taken from the theme, the rest are default.
 #       Kept across reboots.
+#   esphome.<name>_say_line  n:     conversation line n (docs/conversations.md):
+#       /ADVERT/0nnn.mp3 over a tune, /MP3/0nnn.mp3 when nothing plays.
+#       n = dialogue*10 + line (101..999). Home Assistant sequences both robots.
 #
 # How it plays: a tune from /01 loops (next random tune when one ends). A phrase
 # while a tune plays is sent as an "advert" (/ADVERT): the tune pauses, the
@@ -96,6 +99,13 @@ api:
       then:
         - script.execute:
             id: audio_say
+            n: !lambda 'return n;'
+    - action: say_line
+      variables:
+        n: int
+      then:
+        - script.execute:
+            id: audio_line
             n: !lambda 'return n;'
     - action: set_theme
       variables:
@@ -226,4 +236,29 @@ script:
                   // nothing playing: /02/00k.mp3 or /<folder>/1kk.mp3
                   if (folder) id(dfp).play_folder(folder, 100 + k);
                   else id(dfp).play_folder(2, k);
+                }
+
+  # conversation line (docs/conversations.md); HA waits for the line's length
+  # before the other robot answers, so no BUSY handshake is needed here
+  - id: audio_line
+    mode: restart
+    parameters:
+      n: int
+    then:
+      - if:
+          condition:
+            and:
+              - switch.is_on: audio_talk
+              - lambda: 'return n >= 101 && n <= 999;'
+          then:
+            - lambda: |-
+                if (id(audio_busy).state) {
+                  // over the tune: advert /ADVERT/0nnn.mp3, tune resumes after
+                  uint8_t hi = (n >> 8) & 0xFF, lo = n & 0xFF;
+                  uint16_t cs = (uint16_t)(0 - (0xFF + 0x06 + 0x13 + 0x00 + hi + lo));
+                  const uint8_t f[10] = {0x7E, 0xFF, 0x06, 0x13, 0x00, hi, lo,
+                                         (uint8_t)(cs >> 8), (uint8_t)(cs & 0xFF), 0xEF};
+                  id(uart_dfplayer).write_array(f, 10);
+                } else {
+                  id(dfp).play_mp3(n);            // /MP3/0nnn.mp3
                 }

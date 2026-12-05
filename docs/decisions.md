@@ -49,3 +49,13 @@ exploration is a later, separately tested step.
 | 2026-11-30 | Phrases via cloud TTS (Higgsfield Qwen TTS) with a fixed recipe per robot, not a cloned voice | About 0.02 credits per phrase; the description controls accent and mood; the recipe (preset + text + seed) reproduces the same voice later |
 | 2026-11-30 | Each robot gets its own character and phrase list | Two robots saying the same lines in different voices was not wanted |
 | 2026-11-30 | Phrases leveled to the tunes' loudness (-12.5 LUFS) | Phrases interrupt the tunes, so a level jump is obvious; raw TTS was 17 dB quieter |
+
+## Robot conversations: HA sequences, timed by line length (2026-12-05)
+- Home Assistant plays the lines in turn on both robots; the robots do not
+  talk to each other directly (no new firmware link, works across rooms).
+- The next line waits for the previous line's real length (+0.7 s), not the
+  DFPlayer BUSY pin: during an advert over a tune BUSY never goes high.
+- Own number range `/ADVERT/0101`-`0999` (+ the same in `/MP3`), so it never
+  clashes with default phrases (`0001`-`0099`) or themes (`1000`-`2999`).
+- Only when both robots clean; dropped the moment one stops. Max 2 per run.
+

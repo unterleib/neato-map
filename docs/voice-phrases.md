@@ -58,6 +58,9 @@ device YAML (and in the bench YAML when testing there).
 
 ## Phrase lists
 
+Themed phrases (holidays, seasons, birthdays): `phrases/themes_vacuum1.txt`,
+`phrases/themes_vacuum2.txt`, see [themes.md](themes.md).
+
 ### vacuum1 (grumpy)
 | # | Phrase |
 |---|---|

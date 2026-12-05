@@ -53,6 +53,8 @@ Format FAT32 (MBR), one partition. Copy the folders in this layout:
   phrases also live in `/02`.
 - Set `tune_count` and `phrase_count` in the device YAML to the number of
   files (tunes: 4 placeholders; phrases: 16, see [voice-phrases.md](voice-phrases.md)).
+- Holiday/season/birthday themes add folders 10-29 and `/ADVERT/NNPP.mp3`,
+  see [themes.md](themes.md).
 - MP3, 44.1 kHz, mono, 128 kbit/s is plenty.
 - On a Mac, remove hidden `._*` files after copying, or the player counts them
   as tracks: `dot_clean -m /Volumes/<CARD>` (in Terminal).
@@ -97,7 +99,8 @@ Entities (YAML names, rename the display names in the HA entity registry):
 | binary_sensor `mp3_busy_<name>` | on while the player plays (diagnostic) |
 
 HA actions: `esphome.<name>_whistle_start`, `esphome.<name>_whistle_stop`,
-`esphome.<name>_say_phrase` (`n`: phrase number, 0 = random).
+`esphome.<name>_say_phrase` (`n`: phrase number, 0 = random),
+`esphome.<name>_set_theme` (see [themes.md](themes.md)).
 
 ## Home Assistant automations
 `homeassistant/audio_automations.yaml`:

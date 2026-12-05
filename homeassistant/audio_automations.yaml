@@ -29,11 +29,18 @@
             - condition: trigger
               id: start
           sequence:
+            # today's theme first (holiday tunes/phrases, docs/themes.md);
+            # skip this step if you do not use themes
+            - action: script.neatos_set_audio_theme
+              continue_on_error: true
+              data:
+                robot: "{{ robot }}"
             - action: "esphome.{{ robot }}_whistle_start"
       default:
         - action: "esphome.{{ robot }}_whistle_stop"
 
-# 2) A random grumpy phrase every 2-6 min while cleaning.
+# 2) A random phrase every 2-6 min while cleaning (themed or default: the
+#    robot picks by the theme set in 1).
 - alias: "Neatos - Grumpy phrases while cleaning"
   mode: parallel        # one loop per robot
   max: 4

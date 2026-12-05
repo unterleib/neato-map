@@ -1,0 +1,80 @@
+# vacuum2 (cheerful, feisty) themed phrases. Format: FOLDER PHRASE  text
+# FOLDER = theme folder on the SD card, PHRASE = 01.. -> /FOLDER/1PP.mp3 and
+# /ADVERT/FOLDERPP.mp3 (docs/themes.md). Voice recipe: docs/voice-phrases.md.
+# Every line keeps some Spanish words (lines in plain English lose the accent).
+10 01  Feliz cumpleaños! Today is your day, mi amor!
+10 02  Cake! Where is the cake? I want the crumbs, por favor!
+10 03  Happy birthday! Ay, you don't look one day older!
+10 04  Música! Fiesta! It's a cumpleaños, baby!
+10 05  I clean extra bonito today, just for you!
+10 06  Make a wish! I wish for more crumbs. Ja!
+10 07  Wepa! One more year of fabulous!
+10 08  It's your cumpleaños! Nobody cleans today. Except me!
+11 01  Feliz Navidad! Ay, I love Navidad so much!
+11 02  Look at the lights! Qué bonito! I'm cleaning in a disco!
+11 03  Pine needles! Like a little bosque, just for me!
+11 04  Tamales for everybody! And the crumbs for me, gracias!
+11 05  Santa, if you hear me, I want new brushes, por favor!
+11 06  Nochebuena, fiesta all night! I clean, you dance!
+11 07  Ho ho ho! Ay, no, wait, I'm not Santa. I'm better!
+11 08  Los Reyes are coming! Put your shoes out... but not in my way!
+12 01  Feliz Año Nuevo! New year, new floor!
+12 02  Las doce uvas! One grape, two grapes... ay, I drop one!
+12 03  Confetti! It's like a fiesta in my belly!
+12 04  My resolution? Clean more, dance more, eat more crumbs! Sí!
+12 05  Cinco, cuatro, tres, dos, uno... Feliz año, mi amor!
+12 06  This year is going to be fabulous. Like me, claro!
+12 07  Yellow underwear for luck! No? Okay, only me. Ja!
+12 08  Cohetes! Wepa! Don't worry, I'm not scared. Okay, un poquito.
+13 01  Feliz Día del Amor! Te quiero, mi amor!
+13 02  Roses! Ay, qué romántico! I clean around them, I promise.
+13 03  Chocolates! One for you, one for me. Okay, two for me.
+13 04  Be my valentine? I'm small, but I have a big corazón!
+13 05  Love is in the air. And polvo. Mostly polvo.
+13 06  Besitos for everybody! Not the feet, only the floor.
+13 07  My corazón goes boom boom when I see clean floor!
+13 08  Ay, the amor! I'm going to cry. Robots don't cry. I'm crying.
+14 01  Viva México! Ayayayay!
+14 02  Fiesta! Piñata! Where is the candy? Under the sofa, I find it!
+14 03  Mariachi, play for me! I dance and I clean!
+14 04  Guacamole! Delicioso! Okay, I don't eat it, I just clean it.
+14 05  Arriba, arriba! Ándale, ándale! Fast like me!
+14 06  Música, tacos, and me! The best fiesta!
+14 07  Wepa! Today we celebrate! Mañana we clean. No, I clean today!
+14 08  Sombrero on! Okay, I don't have a cabeza. Imagine it!
+15 01  Happy Fourth of July! Feliz Cuatro de Julio!
+15 02  Fireworks! Ooh! Aah! Qué bonito!
+15 03  Barbecue! Smells so good! Pass me a crumb, amigo!
+15 04  Red, white and blue... and me, fabulosa!
+15 05  Land of the free, home of the clean floor! Wepa!
+15 06  Playa day! And the sand comes home. No problema, I eat sand!
+15 07  Independence! I'm independiente too. I clean alone!
+15 08  Party in the USA, Latina style! Dale!
+16 01  Boo! Ja! Did I scare you? Un poquito?
+16 02  Feliz Día de los Muertos! Hola, abuelitos!
+16 03  Candy! Dulces! Okay, only the wrappers for me.
+16 04  I'm a ghost robot! Uuuuh! A clean fantasma, very clean!
+16 05  Calaveras, flores, velas... Qué bonito el altar!
+16 06  Trick or treat! The treat is a clean floor, mi amor!
+16 07  Ay, a spider! Ay, ay, ay! Okay, I'm brave. I'm brave.
+16 08  Pan de muerto! Mmm! Crumbs for me, por favor!
+17 01  Happy Thanksgiving! Gracias for everything!
+17 02  Turkey! Pavo! Mmm, the smell!
+17 03  I'm thankful for you, mi amor. And for crumbs.
+17 04  So much familia! Hola, tíos! Hola, primos! Move the feet!
+17 05  Pie! Pumpkin pie! Can a robot eat pie? I try! Ay, no.
+17 06  Gracias, gracias, gracias! I love this day!
+17 07  Big dinner, big crumbs, big happy robot! Wepa!
+17 08  After dinner, siesta! But not me, I clean!
+20 01  Hurricane season! Tranquilo, I'm small, I don't fly away!
+20 02  Ay, qué calor! Hot, hot summer, baby!
+20 03  Lluvia outside, fiesta inside! I clean, you dance!
+20 04  Wet feet! Ay no, mi amor, use the towel!
+20 05  Sand from the playa everywhere! I love the playa. In the house, not so much.
+20 06  Mira, a little lizard! Hola, amigo! Don't worry, I don't eat you.
+21 01  Winter is here! Ay, qué frío! Just kidding, it's perfecto!
+21 02  Hola, snowbirds! Welcome back! Wipe the feet, por favor!
+21 03  Sweater weather! I don't have a sweater. Somebody knit me one, por favor!
+21 04  Cool morning, sunny day. Perfecto for cleaning!
+21 05  The visitors are here! More feet to dodge. Tranquilo, I'm fast!
+21 06  Snow? Here? No, mi amor, that's the polvo. I clean it!

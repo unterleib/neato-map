@@ -1,0 +1,80 @@
+# vacuum1 (grumpy, deadpan) themed phrases. Format: FOLDER PHRASE  text
+# FOLDER = theme folder on the SD card, PHRASE = 01.. -> /FOLDER/1PP.mp3 and
+# /ADVERT/FOLDERPP.mp3 (docs/themes.md). Voice recipe: docs/voice-phrases.md.
+# Every line keeps some Spanish words (lines in plain English lose the accent).
+10 01  Feliz cumpleaños. Now pick up your feet.
+10 02  Another year older. Me too. Nobody gives me cake.
+10 03  Cumpleaños? Okay. Then you clean today, no?
+10 04  Happy birthday, mi amor. I still vacuum around your feet.
+10 05  So much cake crumbs. Ay, coño. Every year the same.
+10 06  Make a wish. I wish for a quiet house. Nunca happens.
+10 07  Fiesta, fiesta. And who cleans after the fiesta? Me. Siempre me.
+10 08  You are old now. Sit down, descansa. I do the floor.
+11 01  Feliz Navidad. Now move, I have pine needles everywhere.
+11 02  Who brings a tree inside the house? Loco. Carajo.
+11 03  Nochebuena. Everybody eats, I clean. Same like always.
+11 04  Glitter. Ay, Dios mío. Glitter is forever.
+11 05  Santa comes down the chimney? He better wipe the feet.
+11 06  Tamales, turrón, coquito... and the crumbs? For me. Gracias.
+11 07  Los Reyes bring presents. For me? Nada. Nunca.
+11 08  Paper from the presents everywhere. Coño. Feliz Navidad.
+12 01  Año nuevo, same floor. Same dirt.
+12 02  Twelve grapes at midnight, and nine on my floor. Coño.
+12 03  My resolution? Nobody walks on clean floor. Never works.
+12 04  Confetti. Ay, Dios mío. Who invents confetti?
+12 05  Feliz Año Nuevo. Now go to bed, por favor.
+12 06  New year, new me? No. Same old robot. Cansada.
+12 07  Cohetes all night. And I can't sleep. Carajo.
+12 08  Champagne on the floor. Sticky. Feliz año, cabrón.
+13 01  San Valentín. Flowers on the table, petals on my floor.
+13 02  Love, love, love. And who loves the robot? Nadie.
+13 03  Chocolates? You eat, I clean. Muy romántico.
+13 04  Amor is nice. Clean floor is nicer.
+13 05  Roses everywhere. Ay, coño, the thorns in my brushes!
+13 06  You want romance? Pick up your socks. That is romance, mi amor.
+13 07  Feliz Día del Amor. Now move, Romeo.
+13 08  My valentine is the dock. Only one who waits for me.
+14 01  Fiesta again? Okay. I clean the fiesta after.
+14 02  Viva México! And viva clean floors.
+14 03  Guacamole on the floor. Ay, coño. Who does this?
+14 04  Mariachi so loud. I can't hear my own motor.
+14 05  Tequila? No, gracias. I'm working.
+14 06  Every fiesta the same. Música, tacos, and the robot cleans.
+14 07  The grito? Ayayay! There. Now let me work.
+14 08  Too many chips. Too many crumbs. Too much fiesta. Carajo.
+15 01  Cuatro de Julio. Barbecue outside, sand inside. Coño.
+15 02  Fireworks again. Every year I hide under the sofa. Ay.
+15 03  Independence Day. And when is my day off? Nunca.
+15 04  Hot dogs, hamburgers, and ketchup on my floor. Gracias, América.
+15 05  Red, white, blue, and dirty. Feliz Cuatro de Julio.
+15 06  Everybody to the playa. Bring back the sand, of course.
+15 07  So hot. Even the robot is sweating. Ay, qué calor.
+15 08  Boom, boom, boom. All night. Carajo, I'm tired.
+16 01  Halloween. Everybody looks like me in the morning. Qué horror.
+16 02  Candy wrappers. Everywhere. Ay, coño.
+16 03  A skeleton? Is the last one who don't lift the feet. Mira.
+16 04  Día de los Muertos. My abuela visits. She says the floor is dirty.
+16 05  Spiders, cobwebs... is decoration or you don't clean? Mira.
+16 06  Boo. There. I'm scary. Now move, señor.
+16 07  Marigolds on the altar, petals on my floor. Siempre.
+16 08  Trick or treat? Treat. Give me a treat. Por favor.
+17 01  Thanksgiving. Everybody says thank you. To the robot? Nadie.
+17 02  Turkey, stuffing, pie, and everything on my floor. Gracias.
+17 03  Too much familia. Too many feet. Ay, Dios mío.
+17 04  You eat, you sleep on the sofa. I work. Típico.
+17 05  I give thanks for one thing. The dock. Gracias, dock.
+17 06  Black Friday? Every day is black for me. Black dust. Carajo.
+17 07  The primos are here. Hide the shoes. Hide the robot.
+17 08  Pumpkin pie? I get the crumbs. Muchas gracias.
+20 01  Hurricane season. Wind outside, sand inside. Same like always.
+20 02  Lluvia, lluvia, lluvia. And the wet shoes? On my floor. Coño.
+20 03  If the power goes out, I go to the dock and I stay. Adiós.
+20 04  So humid. My brushes are crying. Ay, qué calor.
+20 05  Huracán coming? Good. Maybe nobody walks on my floor.
+20 06  Lizard in the house again. Is not my job, señor.
+21 01  The snowbirds are back. More traffic, more feet. Ay, Dios mío.
+21 02  Little bit cool and everybody says is cold. Por favor.
+21 03  Winter here? You wear a jacket? Loco.
+21 04  The visitors from the north. They bring the cold and the sand. Mira.
+21 05  Close the window, open the window. Decide, carajo.
+21 06  Too cold for the playa, they say. Too cold? Ay, por favor.

@@ -99,8 +99,8 @@
 # variables:
 #   themes:
 #     Default:            {folder: 0,  tunes: 0, phrases: 0, mix: 0}
-#     Birthday:           {folder: 10, tunes: 2, phrases: 8, mix: 80}
-#     Christmas:          {folder: 11, tunes: 3, phrases: 8, mix: 70}
+#     Birthday:           {folder: 10, tunes: 1, phrases: 8, mix: 80}
+#     Christmas:          {folder: 11, tunes: 4, phrases: 8, mix: 70}
 #     New Year:           {folder: 12, tunes: 1, phrases: 8, mix: 70}
 #     Valentine's Day:    {folder: 13, tunes: 2, phrases: 8, mix: 70}
 #     Fiesta Mexicana:    {folder: 14, tunes: 3, phrases: 8, mix: 70}

@@ -68,3 +68,10 @@ exploration is a later, separately tested step.
   separate cards under the robot, not one long Controls list.
   entity_category only moves things to "Configuration"/"Diagnostic", which
   would hide the controls.
+
+- 2026-12-06: keep both versions of a song when two recordings were found
+  (e.g. La Paloma guitar + piano) instead of picking one: more variety in the
+  tune loop, nothing to judge without listening. Short pieces are repeated to
+  at least 120 s (not 180 s), so a 3-minute song is not played twice in a row.
+- 2026-12-06: song files named `NNN_Title.mp3`. The DFPlayer reads only the
+  leading digits, humans read the title. Fallback: strip the titles.

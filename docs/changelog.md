@@ -1,5 +1,17 @@
 # Project log
 
+## 2026-12-06 (real songs on the first SD card)
+- vacuum1's card: the 4 test tones in `/01` replaced by 7 instrumental
+  recordings of public-domain songs (La Paloma x2, Cielito Lindo x2,
+  De Colores x2, Las Mañanitas), `/10` 1 birthday song, `/11` 4 Christmas
+  songs, all through `tools/level_tunes.py --min-seconds 120`. Device YAML
+  `tune_count: "7"`. Audio stays off the repo.
+- Files keep a readable title after the number (`001_La_Paloma_guitar.mp3`);
+  docs/sd-card-build.md explains why that works and how to undo it.
+- `homeassistant/audio_themes.yaml` / docs/themes.md: Birthday 1 tune,
+  Christmas 4 tunes (what the card now has; the second card needs the same
+  counts before the theme script goes live).
+
 ## 2026-12-05 (OTA encryption instead of password)
 - `esphome/fang_gen2.yaml`: `ota: encryption:` (reuses the api key) instead of
   `password: ${ota_password}`; removes ESPHome's warning "'ota' password

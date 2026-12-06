@@ -11,8 +11,8 @@ generated or flashed yet.
 | Folder | Theme | When | Tunes | Phrases per robot | Theme phrase share |
 |---|---|---|---|---|---|
 | 01 / 02 | Default | any other day | default tunes | 16 (`/02`) | - |
-| 10 | Birthday | a calendar event today with "birthday" / "cumple" / "geburtstag" | 2 | 8 | 80 % |
-| 11 | Christmas (Navidad, Reyes) | Dec 1-30 and Jan 2-6 | 3 | 8 | 70 % |
+| 10 | Birthday | a calendar event today with "birthday" / "cumple" / "geburtstag" | 1 | 8 | 80 % |
+| 11 | Christmas (Navidad, Reyes) | Dec 1-30 and Jan 2-6 | 4 | 8 | 70 % |
 | 12 | New Year | Dec 31 - Jan 1 | 1 | 8 | 70 % |
 | 13 | Valentine's Day | Feb 13-14 | 2 | 8 | 70 % |
 | 14 | Fiesta Mexicana | May 5, Sep 15-16 | 3 | 8 | 70 % |

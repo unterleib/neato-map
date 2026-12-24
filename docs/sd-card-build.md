@@ -52,6 +52,9 @@ are sent at run time with `esphome.<name>_set_theme` (themes.md), e.g. theme
 11 with 8 phrases and no theme tunes:
 `folder: 11, tunes: 0, phrases: 8, mix: 70`.
 
+Phrase files for folders 10, 12-17, 20, 21 and all conversation lines exist
+since 2026-12-24 but are not on either card yet.
+
 ## Status per card (2026-12-06)
 | | /01 tunes | /02 phrases | theme phrases | conversations |
 |---|---|---|---|---|

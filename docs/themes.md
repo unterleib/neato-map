@@ -2,8 +2,8 @@
 
 Over the year the robots switch to themed music and themed phrases. Each
 robot keeps its own character (vacuum1 grumpy, vacuum2 cheerful); only the
-topic changes. Status 2026-12-05: **plan, waiting for approval**. Nothing is
-generated or flashed yet.
+topic changes. Status 2026-12-24: **all themed phrases generated and leveled
+for both robots**, waiting for the owner to listen. Nothing is flashed yet.
 
 ## Priority
 **Birthday today > holiday (by date) > season > default.**

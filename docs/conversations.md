@@ -3,8 +3,9 @@
 While both robots clean, they talk to each other: a short scripted dialogue
 (5-7 lines) about coffee after work, the socks under the sofa, the
 telenovela ... Home Assistant knows who says which line, so it plays them in
-turn on the two MP3 players. Status 2026-12-05: **plan, waiting for
-approval**. No audio made, nothing flashed, nothing created in HA.
+turn on the two MP3 players. Status 2026-12-24: **all 62 lines generated and
+leveled**, waiting for the owner to listen. Nothing flashed, nothing created
+in HA.
 
 ## Dialogues
 Texts: `phrases/conversations.txt` (`{name1}` / `{name2}` = the robots'
@@ -65,8 +66,8 @@ phrases. No new pins.
 ### Why line lengths instead of the BUSY pin
 BUSY stays low during an advert, because the tune resumes right after it,
 so it cannot tell when a line over a tune ends. The script waits each line's
-real length instead. Until the audio exists the table holds estimates from
-the text; after making the files run
+real length instead. The table holds the measured lengths of the 2026-12-24
+files; after re-making any line run
 
 ```
 python3 tools/line_lengths.py <card_vacuum1>/MP3 <card_vacuum2>/MP3

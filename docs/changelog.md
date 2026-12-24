@@ -1,5 +1,21 @@
 # Project log
 
+## 2026-12-24 (all remaining phrase audio generated)
+- 198 speech files with the recipes in docs/voice-phrases.md (vacuum1 = voice
+  v2): 136 themed phrases (folders 10, 12-17, 20, 21; 68 per robot) and all 62
+  conversation lines (33 + 29). 11 was already done. Cost 5.01 credits.
+- Submitted in groups of 6 with about 25 s between groups. With 6-14 s, 3 of
+  198 were refused ("max 6 concurrent jobs", not charged) and sent again.
+- Leveled with the `level()` function of `tools/level_phrases.py`; result -14.2
+  to -13.0 LUFS. Layout: themes `/NN/1PP.mp3` + `/ADVERT/NNPP.mp3`,
+  conversations `/MP3/0DDL.mp3` + `/ADVERT/0DDL.mp3`.
+- Check: files with an odd length for their text (5) were transcribed, the
+  words are right. The other files were only checked for length and loudness;
+  the accent needs the owner's ear.
+- `homeassistant/conversations.yaml`: line lengths are now measured, not
+  estimated (`tools/line_lengths.py`).
+- Audio and download links stay off the repo.
+
 ## 2026-12-06 (real songs on the first SD card)
 - vacuum1's card: the 4 test tones in `/01` replaced by 7 instrumental
   recordings of public-domain songs (La Paloma x2, Cielito Lindo x2,
